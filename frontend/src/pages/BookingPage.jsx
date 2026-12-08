@@ -503,7 +503,7 @@ export default function BookingPage() {
 
         <div className="lw-alert" style={{ background: 'var(--bg-ivory)', border: '1px solid var(--border-gold)', color: 'var(--ink-soft)' }}>
           <Sparkles size={16} color="#C59B27" />
-          <span>سيتم التواصل معك لتأكيد الحجز والدفع — لا يُطلب منك الدفع الإلكتروني الآن.</span>
+          <span>سيتم التواصل معك لتأكيد الحجز والدفع.</span>
         </div>
 
         <GoldMotionButton

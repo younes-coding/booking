@@ -95,19 +95,6 @@ textarea {
   border-radius: 10px;
 }
 
-/* Scroll Progress Bar */
-.scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gold-gradient);
-  transform-origin: right;
-  z-index: 2000;
-  box-shadow: 0 0 12px rgba(197, 155, 39, 0.5);
-}
-
 /* Ambient Motion Graphics Layer */
 .ambient-canvas {
   position: fixed;

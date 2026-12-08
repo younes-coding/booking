@@ -3,7 +3,6 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import Preloader from './components/Preloader';
-import ScrollProgress from './components/ScrollProgress';
 import AmbientBackground from './components/AmbientBackground';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -51,7 +50,6 @@ function AppLayout() {
   return (
     <>
       <Preloader visible={showPreloader} />
-      <ScrollProgress />
       <AmbientBackground />
       <ScrollToTop />
       <Navbar />
