@@ -1,7 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Calendar, CheckCircle2, ArrowLeft, Sparkles, Star } from 'lucide-react';
+import {
+  Package,
+  Calendar,
+  CheckCircle2,
+  ArrowLeft,
+  Sparkles,
+  Star,
+  Truck,
+  Crown,
+  BadgeCheck,
+} from 'lucide-react';
 import { fetchProducts } from '../utils/api';
 import ProductCard from '../components/ProductCard';
 import {
@@ -14,48 +24,93 @@ import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../utils/useIsMobile';
 
 const MARQUEE_ITEMS = [
-  'تصاميم زفاف ملكية حصرية',
-  'توصيل وتركيب احترافي في الموقع',
-  'معدات فاخرة باللون الأبيض والذهبي',
-  'حجز فوري ومباشر عبر الإنترنت',
-  'خدمة عملاء VIP على مدار الساعة',
-  'جودة استثنائية ليوم لا يُنسى',
+  'تصاميم زفاف ملكية حصرية بالأبيض والذهبي',
+  'توصيل وتركيب احترافي في قاعتك بالموعد المحدد',
+  'معدات نظيفة ومعقمة بأعلى معايير الفخامة',
+  'حجز إلكتروني فوري ومضمون بدون تعقيد',
+  'باقات مرنة تناسب كل القاعات والميزانيات',
+  'فريق تنسيق مرافق ليومك الاستثنائي',
+];
+
+const HERO_PILLARS = [
+  {
+    icon: Crown,
+    title: 'فخامة الأبيض والذهبي',
+    desc: 'تشكيلات عصرية مختارة بعناية تمنح قاعتك حضوراً ملكياً يخطف الأنظار.',
+  },
+  {
+    icon: Truck,
+    title: 'توصيل وتركيب شامل',
+    desc: 'نصل إلى مكان الحفل ونركب كل قطعة بدقة تامة قبل موعد ضيوفك.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'توفر فوري وأسعار واضحة',
+    desc: 'تحقق من التواريخ المتاحة مباشرة واحجز ما يناسب ميزانيتك بثقة.',
+  },
+];
+
+const COLLECTIONS = [
+  {
+    title: 'الخيام الملكية',
+    desc: 'خيام فسيحة بتصاميم بيضاء وإضاءة كريستالية دافئة.',
+    category: 'الخيام',
+    image: './images/1775326799_1775234238_tente.jfif',
+  },
+  {
+    title: 'طاولات الضيافة',
+    desc: 'طاولات مستديرة وملكية بإطارات ذهبية مصقولة.',
+    category: 'الطاولات',
+    image: './images/1775141552_table.jfif',
+  },
+  {
+    title: 'الكراسي الفاخرة',
+    desc: 'كراسي نابليون وشيافاري الذهبية بوسائد مخملية مريحة.',
+    category: 'الكراسي',
+    image: './images/1775743234_1775234200_chair.jfif',
+  },
+  {
+    title: 'ديكورات المنصة والورود',
+    desc: 'أقواس ورود، مداخل مضيئة، ولمسات ذهبية ساحرة.',
+    category: 'الديكورات',
+    image: './images/1775743306_weding.jfif',
+  },
 ];
 
 const STEPS = [
   {
     num: '01',
     icon: Package,
-    title: 'اختر المنتجات',
-    desc: 'تصفّح كتالوجنا الواسع واختر العناصر الفاخرة التي تليق بيومك الخاص.',
+    title: 'اختر التجهيزات التي تحلم بها',
+    desc: 'تصفّح تشكيلتنا المختارة من الخيام، الطاولات، الكراسي، والديكورات الفاخرة.',
   },
   {
     num: '02',
     icon: Calendar,
-    title: 'اختر التاريخ',
-    desc: 'حدّد تاريخ حفلتك وتحقق من التوفر في الوقت الفعلي بكل سهولة.',
+    title: 'تحقق من التاريخ المتاح فوراً',
+    desc: 'حدّد يوم زفافك على التقويم الذكي للتأكد من توفر الكمية المطلوبة بدقة.',
   },
   {
     num: '03',
     icon: CheckCircle2,
-    title: 'أكمل الحجز',
-    desc: 'أكمل حجزك وسيتولى فريقنا التوصيل، التنسيق، والتركيب باحترافية تامة.',
+    title: 'احجز واستمتع براحة البال',
+    desc: 'أكمل طلبك في دقيقة واحدة، وسيتكفل فريقنا بالتوصيل والتنسيق الكامل.',
   },
 ];
 
 const REVIEWS = [
   {
-    text: '"جعلت خدمة تأجير معداتهم زفافنا مثالياً تماماً! كانت المعدات رائعة والتنسيق الأبيض والذهبي فاق التوقعات."',
+    text: '"جعلت خدمة تأجير معداتهم زفافنا مثالياً تماماً! كانت الطاولات والكراسي رائعة والتنسيق الأبيض والذهبي فاق كل توقعاتنا."',
     name: 'سارة ومحمد',
     date: 'يونيو 2025',
   },
   {
-    text: '"احترافيون وموثوقون ومنتجاتهم خلّابة. حوّلوا قاعتنا إلى لوحة فنية ملكية تشبه القصص الخيالية!"',
+    text: '"احترافيون وموثوقون لأقصى درجة. حوّلوا قاعتنا إلى لوحة فنية ملكية تشبه القصص الخيالية وأبهروا جميع الضيوف!"',
     name: 'إيمان وعبد الرحمن',
     date: 'أغسطس 2025',
   },
   {
-    text: '"من الحجز الإلكتروني حتى التركيب في القاعة، كل شيء سار بسلاسة ودقة متناهية. أنصح بهم بشدة!"',
+    text: '"من سهولة الحجز في الموقع حتى التركيب الدقيق قبل الحفل، كل شيء سار بسلاسة تامة. أنصح بهم لكل عروسين."',
     name: 'ياسمين وداود',
     date: 'سبتمبر 2025',
   },
@@ -83,7 +138,7 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* ── HERO SECTION (No welcome badge as requested) ── */}
+      {/* ── HERO SECTION ── */}
       <section className="lw-hero">
         <motion.div
           className="lw-hero-media"
@@ -95,11 +150,15 @@ export default function HomePage() {
               : { duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }
         >
-          <img src="./images/weding.jfif" alt="Luxury Wedding" decoding="async" fetchpriority="high" />
+          <img
+            src="./images/weding.jfif"
+            alt="Luxury Wedding"
+            decoding="async"
+            fetchpriority="high"
+          />
         </motion.div>
         <div className="lw-hero-overlay" />
 
-        {/* Architectural Rotating Gold Rings (animated on desktop, static on mobile for 60fps) */}
         {isMobile ? (
           <>
             <div className="lw-hero-crest-ring" />
@@ -120,80 +179,88 @@ export default function HomePage() {
           </>
         )}
 
-        <div className="lw-hero-content">
+        <div className="lw-hero-content" style={{ maxWidth: 980 }}>
           <motion.div
             className="lw-hero-eyebrow"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+            transition={{ duration: 0.6, delay: 0.08 }}
           >
             <span className="lw-hero-eyebrow-line" />
-            <span className="font-latin">Haute Couture Events</span>
+            <span>أناقة ملكية تليق بليلة العمر</span>
             <span className="lw-hero-eyebrow-line" />
           </motion.div>
 
           <motion.h1
             className="lw-hero-title"
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
-            اجعل زفاف أحلامك
+            نصنع من ليلة زفافك
             <br />
-            <span className="lw-hero-title-gold">يتحول إلى حقيقة</span>
+            <span className="lw-hero-title-gold">تحفةً ملكية لا تُنسى</span>
           </motion.h1>
 
           <motion.p
             className="lw-hero-subtitle"
-            initial={{ opacity: 0, y: 22 }}
+            style={{ maxWidth: 680 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.36 }}
+            transition={{ duration: 0.7, delay: 0.28 }}
           >
-            تأجير معدات زفاف فاخرة بتناغم الأبيض النقي والذهب الملكي ليومك المثالي
+            أفخم الخيام الملكية، الطاولات الرخامية، والكراسي الذهبية بلمسة بيضاء ناصعة — نوصلها
+            وننسّقها في قاعتك بدقة متناهية لتتفرغ أنت لفرحتك وتبهر ضيوفك.
           </motion.p>
 
           <motion.div
             className="lw-hero-btns"
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
+            transition={{ duration: 0.7, delay: 0.38 }}
           >
             <Link to="/products">
               <GoldMotionButton variant="gold">
-                <span>تصفح المنتجات</span>
+                <span>استكشف التشكيلة الفاخرة</span>
                 <ArrowLeft size={18} />
               </GoldMotionButton>
             </Link>
-            {!isLoggedIn && (
+            {isLoggedIn ? (
+              <Link to="/my-bookings">
+                <GoldMotionButton variant="outline">متابعة حجوزاتي</GoldMotionButton>
+              </Link>
+            ) : (
               <Link to="/login">
-                <GoldMotionButton variant="outline">احجز الآن</GoldMotionButton>
+                <GoldMotionButton variant="outline">احجز موعدك الآن</GoldMotionButton>
               </Link>
             )}
           </motion.div>
-        </div>
 
-        <motion.div
-          className="lw-scroll-cue"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.1 }}
-        >
-          <div className="lw-scroll-mouse">
-            <motion.div
-              style={{
-                width: 4,
-                height: 8,
-                borderRadius: 4,
-                background: 'var(--gold)',
-              }}
-              animate={{ y: [0, 14, 0], opacity: [1, 0.2, 1] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </div>
-        </motion.div>
+          <motion.div
+            className="lw-hero-pillars"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.48 }}
+          >
+            {HERO_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div key={pillar.title} className="lw-hero-pillar">
+                  <div className="lw-hero-pillar-icon">
+                    <Icon size={19} />
+                  </div>
+                  <div>
+                    <h4>{pillar.title}</h4>
+                    <p>{pillar.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </motion.div>
+        </div>
       </section>
 
-      {/* ── INFINITE LUXURY MARQUEE (Pure GPU CSS Animation) ── */}
+      {/* ── INFINITE LUXURY MARQUEE ── */}
       <div className="lw-marquee-wrap">
         <div className="lw-marquee-track">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
@@ -212,61 +279,80 @@ export default function HomePage() {
             <div className="lw-stat-value">
               <AnimatedCounter target={540} prefix="+" />
             </div>
-            <div className="lw-stat-label">حفل زفاف فاخر</div>
+            <div className="lw-stat-label">حفل زفاف مكتمل بأناقة</div>
           </LuxuryReveal>
-          <LuxuryReveal delay={0.12} className="lw-stat-box">
+          <LuxuryReveal delay={0.1} className="lw-stat-box">
             <div className="lw-stat-value">
               <AnimatedCounter target={150} prefix="+" />
             </div>
-            <div className="lw-stat-label">قطعة وتجهيز ملكي</div>
+            <div className="lw-stat-label">قطعة فاخرة جاهزة للتأجير</div>
           </LuxuryReveal>
-          <LuxuryReveal delay={0.19} className="lw-stat-box">
+          <LuxuryReveal delay={0.15} className="lw-stat-box">
             <div className="lw-stat-value">
               <AnimatedCounter target={99} suffix="%" />
             </div>
-            <div className="lw-stat-label">رضا العرسان</div>
+            <div className="lw-stat-label">رضا العرسان وتقييمهم</div>
           </LuxuryReveal>
-          <LuxuryReveal delay={0.26} className="lw-stat-box">
+          <LuxuryReveal delay={0.2} className="lw-stat-box">
             <div className="lw-stat-value">
-              <AnimatedCounter target={24} suffix="/7" />
+              <AnimatedCounter target={100} suffix="%" />
             </div>
-            <div className="lw-stat-label">دعم وتنسيق مباشر</div>
+            <div className="lw-stat-label">التزام تام بالمواعيد</div>
           </LuxuryReveal>
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
+      {/* ── CURATED COLLECTIONS ── */}
       <section className="lw-section lw-section-alt">
         <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">تجربة حجز سلسة</span>
-          <h2 className="lw-section-title">كيف يعمل</h2>
-          <p className="lw-section-sub">خطوات بسيطة لاستئجار إعداد زفافك المثالي</p>
+          <span className="lw-section-tag">تجهيزات متكاملة</span>
+          <h2 className="lw-section-title">كل ما تحتاجه لقاعة أحلامك</h2>
+          <p className="lw-section-sub">
+            تشكيلات متناسقة بالأبيض والذهبي تمنح حفلك هوية فاخرة متكاملة
+          </p>
           <OrnamentDivider />
         </LuxuryReveal>
 
-        <div className="lw-steps-grid">
-          {STEPS.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <LuxuryReveal key={step.num} delay={i * 0.12} className="lw-step-card">
-                <span className="lw-step-num">{step.num}</span>
-                <div className="lw-step-icon">
-                  <Icon size={30} strokeWidth={1.7} />
+        <div className="lw-collections-grid">
+          {COLLECTIONS.map((col, idx) => (
+            <LuxuryReveal key={col.category} delay={idx * 0.08}>
+              <Link
+                to={`/products?category=${encodeURIComponent(col.category)}`}
+                className="lw-collection-card"
+              >
+                <div className="lw-collection-img">
+                  <img
+                    src={col.image}
+                    alt={col.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = './images/table.jfif';
+                    }}
+                  />
                 </div>
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-              </LuxuryReveal>
-            );
-          })}
+                <div className="lw-collection-body">
+                  <h3>{col.title}</h3>
+                  <p>{col.desc}</p>
+                  <span className="lw-collection-cta">
+                    <span>تصفح القسم</span>
+                    <ArrowLeft size={14} />
+                  </span>
+                </div>
+              </Link>
+            </LuxuryReveal>
+          ))}
         </div>
       </section>
 
       {/* ── FEATURED PRODUCTS ── */}
       <section className="lw-section">
         <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">تشكيلة مختارة</span>
+          <span className="lw-section-tag">الأكثر طلباً</span>
           <h2 className="lw-section-title">المنتجات المميزة</h2>
-          <p className="lw-section-sub">أكثر عناصر تأجير الزفاف فخامة وشعبية لدينا</p>
+          <p className="lw-section-sub">
+            قطع مختارة يفضّلها العرسان لإطلالة زفاف استثنائية تبهر الحضور
+          </p>
           <OrnamentDivider />
         </LuxuryReveal>
 
@@ -298,18 +384,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
+      {/* ── HOW IT WORKS ── */}
       <section className="lw-section lw-section-alt">
         <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">ثقة عملائنا</span>
+          <span className="lw-section-tag">حجز سريع وواضح</span>
+          <h2 className="lw-section-title">احجز تجهيزاتك في 3 خطوات</h2>
+          <p className="lw-section-sub">
+            صمّمنا لك تجربة حجز مريحة توفر وقتك وتضمن جاهزية كل تفاصيل حفلك
+          </p>
+          <OrnamentDivider />
+        </LuxuryReveal>
+
+        <div className="lw-steps-grid">
+          {STEPS.map((step, i) => {
+            const Icon = step.icon;
+            return (
+              <LuxuryReveal key={step.num} delay={i * 0.1} className="lw-step-card">
+                <span className="lw-step-num">{step.num}</span>
+                <div className="lw-step-icon">
+                  <Icon size={30} strokeWidth={1.7} />
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </LuxuryReveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── TESTIMONIALS ── */}
+      <section className="lw-section">
+        <LuxuryReveal className="lw-section-head">
+          <span className="lw-section-tag">ثقة عرساننا</span>
           <h2 className="lw-section-title">ماذا يقول عملاؤنا</h2>
-          <p className="lw-section-sub">آراء حقيقية من أفراح حقيقية تكللت بالنجاح</p>
+          <p className="lw-section-sub">انطباعات حقيقية من أفراح تشرّفنا بتجهيزها</p>
           <OrnamentDivider />
         </LuxuryReveal>
 
         <div className="lw-reviews-grid">
           {REVIEWS.map((rev, i) => (
-            <LuxuryReveal key={rev.name} delay={i * 0.12} className="lw-review-card">
+            <LuxuryReveal key={rev.name} delay={i * 0.1} className="lw-review-card">
               <div className="lw-quote-mark">❝</div>
               <div className="lw-stars" style={{ display: 'flex', gap: 4 }}>
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -325,9 +439,9 @@ export default function HomePage() {
       </section>
 
       {/* ── CTA SECTION ── */}
-      <section className="lw-section" style={{ paddingTop: 40 }}>
+      <section className="lw-section" style={{ paddingTop: 20 }}>
         <LuxuryReveal className="lw-cta-box">
-          <motion.div
+          <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -337,20 +451,21 @@ export default function HomePage() {
               fontSize: 13,
               marginBottom: 12,
             }}
-            animate={{ y: [0, -4, 0] }}
-            transition={{ duration: 3, repeat: Infinity }}
           >
             <Sparkles size={16} />
-            <span>استشارة مجانية لتنسيق حفلك</span>
-          </motion.div>
-          <h2>هل أنت مستعد لتخطيط يومك المثالي؟</h2>
-          <p>تواصل معنا اليوم ودعنا نحوّل أحلام زفافك إلى حقيقة مبهرة</p>
+            <span>استشارة مجانية لاختيار الباقة الأنسب لقاعتك</span>
+          </div>
+          <h2>هل أنت مستعد لحجز ليلة العمر؟</h2>
+          <p>
+            لا تترك تفاصيل يومك للصدفة — احجز معداتك الفاخرة اليوم ودعنا نحول أحلامك إلى واقع
+            مبهر
+          </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
             <a href="https://wa.me/213657533005" target="_blank" rel="noreferrer">
               <GoldMotionButton variant="gold">تواصل معنا عبر واتساب</GoldMotionButton>
             </a>
             <Link to="/products">
-              <GoldMotionButton variant="outline">استكشف الكتالوج</GoldMotionButton>
+              <GoldMotionButton variant="outline">تصفح الكتالوج الكامل</GoldMotionButton>
             </Link>
           </div>
         </LuxuryReveal>

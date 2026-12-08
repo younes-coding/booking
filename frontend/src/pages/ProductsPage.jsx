@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { fetchProducts } from '../utils/api';
@@ -8,10 +9,21 @@ import { LuxuryReveal, OrnamentDivider, GoldMotionButton } from '../components/M
 const CATEGORIES = ['الكل', 'الخيام', 'الطاولات', 'الكراسي', 'الديكورات', 'الإضاءة', 'الأثاث'];
 
 export default function ProductsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCat = searchParams.get('category') || 'الكل';
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState('الكل');
+  const [selectedCategory, setSelectedCategory] = useState(
+    CATEGORIES.includes(initialCat) ? initialCat : 'الكل'
+  );
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category') || 'الكل';
+    if (CATEGORIES.includes(paramCat)) {
+      setSelectedCategory(paramCat);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -77,7 +89,14 @@ export default function ProductsPage() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  if (cat === 'الكل') {
+                    setSearchParams({});
+                  } else {
+                    setSearchParams({ category: cat });
+                  }
+                }}
                 className={`lw-filter-pill ${isActive ? 'active' : ''}`}
               >
                 {isActive && (
