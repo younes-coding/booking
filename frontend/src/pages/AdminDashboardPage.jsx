@@ -182,7 +182,10 @@ export default function AdminDashboardPage() {
   return (
     <div className="lw-admin-shell">
       <aside className="lw-admin-sidebar">
-        <div style={{ padding: '6px 12px 16px', borderBottom: '1px solid var(--border-gold)', marginBottom: 8 }}>
+        <div
+          className="lw-admin-sidebar-head"
+          style={{ padding: '6px 12px 16px', borderBottom: '1px solid var(--border-gold)', marginBottom: 8 }}
+        >
           <h3 style={{ fontSize: 18, color: 'var(--ink)' }}>لوحة المدير</h3>
           <p style={{ fontSize: 12, color: 'var(--gold-deep)' }}>Luxury Wedding Admin</p>
         </div>
@@ -244,7 +247,7 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {products.map((p) => (
                     <tr key={p.id}>
-                      <td>
+                      <td data-label="المنتج">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <img
                             src={resolveImageUrl(p.image)}
@@ -263,14 +266,14 @@ export default function AdminDashboardPage() {
                           <strong>{p.name}</strong>
                         </div>
                       </td>
-                      <td>{p.category}</td>
-                      <td>
+                      <td data-label="الفئة">{p.category}</td>
+                      <td data-label="السعر">
                         <strong style={{ color: 'var(--gold-deep)' }}>
                           {Number(p.price).toLocaleString()} DA
                         </strong>
                       </td>
-                      <td>{p.quantity}</td>
-                      <td>
+                      <td data-label="المخزون">{p.quantity}</td>
+                      <td data-label="مميز">
                         {p.featured === 1 ? (
                           <span className="lw-status-badge lw-status-confirmed">
                             <Star size={12} fill="currentColor" /> مميز
@@ -279,7 +282,7 @@ export default function AdminDashboardPage() {
                           <span style={{ color: 'var(--muted)', fontSize: 13 }}>عادي</span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="الإجراءات">
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button
                             type="button"
@@ -385,20 +388,20 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {filteredBookings.map((b) => (
                     <tr key={b.id}>
-                      <td>#{b.id}</td>
-                      <td><strong>{b.customer_name}</strong></td>
-                      <td>{b.product_name || '—'}</td>
-                      <td dir="ltr">{b.phone}</td>
-                      <td style={{ fontSize: 12.5 }}>
+                      <td data-label="الرقم">#{b.id}</td>
+                      <td data-label="العميل"><strong>{b.customer_name}</strong></td>
+                      <td data-label="المنتج">{b.product_name || '—'}</td>
+                      <td data-label="الهاتف" dir="ltr">{b.phone}</td>
+                      <td data-label="الفترة" style={{ fontSize: 12.5 }}>
                         {b.start_date} ← {b.end_date}
                       </td>
-                      <td>{b.quantity}</td>
-                      <td>
+                      <td data-label="الكمية">{b.quantity}</td>
+                      <td data-label="المبلغ">
                         <strong style={{ color: 'var(--gold-deep)' }}>
                           {Number(b.total_amount).toLocaleString()} DA
                         </strong>
                       </td>
-                      <td>
+                      <td data-label="الحالة">
                         {b.status === 'confirmed' && (
                           <span className="lw-status-badge lw-status-confirmed">مؤكد</span>
                         )}
@@ -409,7 +412,7 @@ export default function AdminDashboardPage() {
                           <span className="lw-status-badge lw-status-cancelled">ملغى</span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="الإجراءات">
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {b.status !== 'confirmed' && (
                             <button

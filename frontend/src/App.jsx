@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import AmbientBackground from './components/AmbientBackground';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -47,7 +47,12 @@ function RouteFallback() {
 
 function AppLayout() {
   const location = useLocation();
+  const { isAdmin, loading } = useAuth();
   const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (!loading && isAdmin && !isAdminRoute) {
+    return <Navigate to="/admin" replace />;
+  }
 
   return (
     <>

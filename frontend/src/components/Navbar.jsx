@@ -26,19 +26,20 @@ export default function Navbar() {
     navigate('/login');
   };
 
-  const navItems = [
-    { to: '/', label: 'الصفحة الرئيسية' },
-    { to: '/products', label: 'المنتجات' },
-    ...(isLoggedIn ? [{ to: '/my-bookings', label: 'حجوزاتي', icon: CalendarCheck }] : []),
-    ...(isAdmin ? [{ to: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard }] : []),
-  ];
+  const navItems = isAdmin
+    ? [{ to: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard }]
+    : [
+        { to: '/', label: 'الصفحة الرئيسية' },
+        { to: '/products', label: 'المنتجات' },
+        ...(isLoggedIn ? [{ to: '/my-bookings', label: 'حجوزاتي', icon: CalendarCheck }] : []),
+      ];
 
   const firstName = (user?.name || '').split(' ')[0];
 
   return (
     <>
       <nav className={`lw-navbar ${scrolled ? 'scrolled' : ''}`}>
-        <Link to="/" className="lw-brand">
+        <Link to={isAdmin ? '/admin' : '/'} className="lw-brand">
           <div className="lw-logo-box">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z" />
@@ -46,7 +47,7 @@ export default function Navbar() {
           </div>
           <div className="lw-brand-text">
             <h2>Luxury Wedding</h2>
-            <p>نجعل الأحلام حقيقة</p>
+            <p>{isAdmin ? 'لوحة إدارة النظام' : 'نجعل الأحلام حقيقة'}</p>
           </div>
         </Link>
 
@@ -104,45 +105,54 @@ export default function Navbar() {
 
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            className="lw-mobile-drawer"
-            initial={{ opacity: 0, y: -16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.97 }}
-            transition={{ duration: 0.25 }}
-          >
-            {navItems.map((item) => {
-              const active =
-                item.to === '/'
-                  ? location.pathname === '/'
-                  : location.pathname.startsWith(item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`lw-mobile-link ${active ? 'active' : ''}`}
+          <>
+            <motion.div
+              className="lw-drawer-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.div
+              className="lw-mobile-drawer"
+              initial={{ opacity: 0, y: -14, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ duration: 0.22 }}
+            >
+              {navItems.map((item) => {
+                const active =
+                  item.to === '/'
+                    ? location.pathname === '/'
+                    : location.pathname.startsWith(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`lw-mobile-link ${active ? 'active' : ''}`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div style={{ height: 1, background: 'var(--border-gold)', margin: '4px 0' }} />
+              {isLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="lw-btn-gold"
+                  style={{ width: '100%' }}
                 >
-                  {item.label}
+                  <LogOut size={15} />
+                  <span>تسجيل الخروج ({firstName})</span>
+                </button>
+              ) : (
+                <Link to="/login" className="lw-btn-gold" style={{ width: '100%' }}>
+                  دخول / تسجيل
                 </Link>
-              );
-            })}
-            <div style={{ height: 1, background: 'var(--border-gold)', margin: '4px 0' }} />
-            {isLoggedIn ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="lw-btn-gold"
-                style={{ width: '100%' }}
-              >
-                <LogOut size={15} />
-                <span>تسجيل الخروج ({firstName})</span>
-              </button>
-            ) : (
-              <Link to="/login" className="lw-btn-gold" style={{ width: '100%' }}>
-                دخول / تسجيل
-              </Link>
-            )}
-          </motion.div>
+              )}
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>
