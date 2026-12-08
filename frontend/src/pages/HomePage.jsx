@@ -50,33 +50,6 @@ const HERO_PILLARS = [
   },
 ];
 
-const COLLECTIONS = [
-  {
-    title: 'الخيام الملكية',
-    desc: 'خيام فسيحة بتصاميم بيضاء وإضاءة كريستالية دافئة.',
-    category: 'الخيام',
-    image: './images/1775326799_1775234238_tente.jfif',
-  },
-  {
-    title: 'طاولات الضيافة',
-    desc: 'طاولات مستديرة وملكية بإطارات ذهبية مصقولة.',
-    category: 'الطاولات',
-    image: './images/1775141552_table.jfif',
-  },
-  {
-    title: 'الكراسي الفاخرة',
-    desc: 'كراسي نابليون وشيافاري الذهبية بوسائد مخملية مريحة.',
-    category: 'الكراسي',
-    image: './images/1775743234_1775234200_chair.jfif',
-  },
-  {
-    title: 'ديكورات المنصة والورود',
-    desc: 'أقواس ورود، مداخل مضيئة، ولمسات ذهبية ساحرة.',
-    category: 'الديكورات',
-    image: './images/1775743306_weding.jfif',
-  },
-];
-
 const STEPS = [
   {
     num: '01',
@@ -302,51 +275,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── CURATED COLLECTIONS ── */}
-      <section className="lw-section lw-section-alt">
-        <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">تجهيزات متكاملة</span>
-          <h2 className="lw-section-title">كل ما تحتاجه لقاعة أحلامك</h2>
-          <p className="lw-section-sub">
-            تشكيلات متناسقة بالأبيض والذهبي تمنح حفلك هوية فاخرة متكاملة
-          </p>
-          <OrnamentDivider />
-        </LuxuryReveal>
-
-        <div className="lw-collections-grid">
-          {COLLECTIONS.map((col, idx) => (
-            <LuxuryReveal key={col.category} delay={idx * 0.08}>
-              <Link
-                to={`/products?category=${encodeURIComponent(col.category)}`}
-                className="lw-collection-card"
-              >
-                <div className="lw-collection-img">
-                  <img
-                    src={col.image}
-                    alt={col.title}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.src = './images/table.jfif';
-                    }}
-                  />
-                </div>
-                <div className="lw-collection-body">
-                  <h3>{col.title}</h3>
-                  <p>{col.desc}</p>
-                  <span className="lw-collection-cta">
-                    <span>تصفح القسم</span>
-                    <ArrowLeft size={14} />
-                  </span>
-                </div>
-              </Link>
-            </LuxuryReveal>
-          ))}
-        </div>
-      </section>
-
       {/* ── FEATURED PRODUCTS ── */}
-      <section className="lw-section">
+      <section className="lw-section lw-section-alt">
         <LuxuryReveal className="lw-section-head">
           <span className="lw-section-tag">الأكثر طلباً</span>
           <h2 className="lw-section-title">المنتجات المميزة</h2>
