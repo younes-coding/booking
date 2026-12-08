@@ -1,8 +1,7 @@
 <?php
-session_start();
-require_once('../../Config/connexion.php');
 require_once('../../Config/auth_check.php');
-requireAdmin('/booking/login.php');
+requireAdmin('../../login.php');
+require_once('../../Config/connexion.php');
 
 $id = intval($_GET['id'] ?? 0);
 
@@ -25,8 +24,9 @@ $del->execute([$id]);
  
 // 4. حذف الصورة من المجلد (Filesystem) إن وجدت
 if ($product && !empty($product['image'])) {
-    $imgFile = __DIR__ . '/../../images/' . basename($product['image']);
-    if (file_exists($imgFile)) {
+    $imagesRoot = realpath(__DIR__ . '/../../images');
+    $imgFile = realpath(__DIR__ . '/../../images/' . basename($product['image']));
+    if ($imagesRoot && $imgFile && str_starts_with($imgFile, $imagesRoot . DIRECTORY_SEPARATOR) && is_file($imgFile)) {
         @unlink($imgFile);
     }
 }

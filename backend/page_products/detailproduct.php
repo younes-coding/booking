@@ -74,21 +74,21 @@ if (!$product) {
                         <!-- Product Details -->
                         <div class="product-details">
                             <!-- Category Badge -->
-                            <span class="category-badge"><?php echo $product['category']; ?></span>
+                            <span class="category-badge"><?php echo htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8'); ?></span>
 
                             <!-- Title -->
-                            <h2 class="product-title" itemprop="name"><?php echo $product['name']; ?></h2>
+                            <h2 class="product-title" itemprop="name"><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></h2>
 
                             <!-- Price -->
                             <div class="price-section">
                                 <span class="currency">DA</span>
-                                <span class="price" itemprop="price" id="productPrice"><?php echo $product['price']; ?></span>
+                                <span class="price" itemprop="price" id="productPrice"><?php echo htmlspecialchars((string)$product['price'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 <span class="price-unit">/الحفل</span>
                             </div>
 
                             <!-- Description -->
                             <p class="product-description" itemprop="description">
-                                <?php echo $product['description']; ?>
+                                <?php echo htmlspecialchars($product['description'], ENT_QUOTES, 'UTF-8'); ?>
                             </p>
 
                             <!-- Features -->

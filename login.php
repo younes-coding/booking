@@ -26,12 +26,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         if (empty($email) || empty($pass)) {
             $errors[] = 'يرجى ملء جميع الحقول المطلوبة.';
+        } elseif (!checkRateLimit('login', getClientIp() . '|' . mb_strtolower($email), 5, 900, false)) {
+            $errors[] = 'تم تجاوز عدد محاولات الدخول. يرجى الانتظار 15 دقيقة.';
         } else {
             $stmt = $pdo->prepare("SELECT id, first_name, last_name, password, role FROM users WHERE email = ? LIMIT 1");
             $stmt->execute([$email]);
             $user = $stmt->fetch();
 
             if ($user && password_verify($pass, $user['password'])) {
+                clearRateLimit('login', getClientIp() . '|' . mb_strtolower($email));
                 $_SESSION['user_id']    = $user['id'];
                 $_SESSION['user_name']  = $user['first_name'] . ' ' . $user['last_name'];
                 $_SESSION['user_email'] = $email;
@@ -45,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 }
                 exit;
             } else {
+                checkRateLimit('login', getClientIp() . '|' . mb_strtolower($email), 5, 900, true);
                 $errors[] = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
             }
         }

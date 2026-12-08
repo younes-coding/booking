@@ -38,12 +38,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 // رفع الصورة الجديدة إذا وجدت
                 if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-                    $uploadDir = "../../images/";
-                    $fileName = time() . "_" . basename($_FILES["image"]["name"]);
-                    $targetFile = $uploadDir . $fileName;
-
-                    move_uploaded_file($_FILES["image"]["tmp_name"], $targetFile);
-                    $imagePath = $targetFile;
+                    $fileName = validateAndSaveImage($_FILES['image'], '../../images/');
+                    $imagePath = '../../images/' . $fileName;
                 }
 
                 // UPDATE
@@ -96,12 +92,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $imagePath = "";
 
                 if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-                    $uploadDir = "../../images/";
-                    $fileName = time() . "_" . basename($_FILES["image"]["name"]);
-                    $targetFile = $uploadDir . $fileName;
-
-                    move_uploaded_file($_FILES["image"]["tmp_name"], $targetFile);
-                    $imagePath = $targetFile;
+                    $fileName = validateAndSaveImage($_FILES['image'], '../../images/');
+                    $imagePath = '../../images/' . $fileName;
                 }
 
                 $sql = "INSERT INTO products 
@@ -141,7 +133,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
             }
         } catch (Exception $e) {
-            echo "خطأ: " . $e->getMessage();
+            error_log('admin.php error: ' . $e->getMessage());
+            echo "حدث خطأ أثناء معالجة الطلب.";
         }
     }
 }

@@ -46,13 +46,74 @@ export const FALLBACK_PRODUCTS = [
   },
 ];
 
+let csrfTokenStore = '';
+
+export function setCsrfToken(token) {
+  if (typeof token === 'string' && token) {
+    csrfTokenStore = token;
+  }
+}
+
+export async function ensureCsrfToken() {
+  if (csrfTokenStore) return csrfTokenStore;
+  const res = await fetch('./api/auth.php', { credentials: 'include' });
+  const data = await parseJsonSafe(res);
+  if (data.csrfToken) {
+    csrfTokenStore = data.csrfToken;
+  }
+  return csrfTokenStore;
+}
+
+export async function secureFetch(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = new Headers(options.headers || {});
+
+  if (method !== 'GET' && method !== 'HEAD') {
+    const token = await ensureCsrfToken();
+    if (token) {
+      headers.set('X-CSRF-Token', token);
+    }
+  }
+
+  let res = await fetch(url, {
+    ...options,
+    method,
+    credentials: 'include',
+    headers,
+  });
+
+  if (res.status === 403 && method !== 'GET') {
+    const cloned = res.clone();
+    try {
+      const errBody = await cloned.json();
+      if (errBody?.code === 'CSRF_INVALID') {
+        csrfTokenStore = '';
+        const freshToken = await ensureCsrfToken();
+        if (freshToken) {
+          headers.set('X-CSRF-Token', freshToken);
+          res = await fetch(url, {
+            ...options,
+            method,
+            credentials: 'include',
+            headers,
+          });
+        }
+      }
+    } catch {
+      // Ignore parse failure
+    }
+  }
+
+  return res;
+}
+
 export function resolveImageUrl(imageName) {
   if (!imageName) return './images/table.jfif';
   const clean = imageName.split('/').pop();
   return `./images/${clean}`;
 }
 
-async function parseJsonSafe(res) {
+export async function parseJsonSafe(res) {
   const text = await res.text();
   try {
     return JSON.parse(text);
@@ -97,9 +158,8 @@ export async function fetchBookedDates(productId) {
 }
 
 export async function checkDateRange(productId, startDate, endDate) {
-  const res = await fetch('./api/bookings.php', {
+  const res = await secureFetch('./api/bookings.php', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'check_date',
@@ -120,9 +180,8 @@ export async function checkAvailability(productId, startDate, endDate) {
 }
 
 export async function submitBooking(payload) {
-  const res = await fetch('./api/bookings.php', {
+  const res = await secureFetch('./api/bookings.php', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'book', ...payload }),
   });

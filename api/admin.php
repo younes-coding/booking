@@ -72,39 +72,48 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-    if ($action === '') {
-        $json = getRequestData();
-        $action = $json['action'] ?? '';
-    }
+    $data = getRequestData();
+    requireCsrfAndOrigin($data);
+
+    $action = $_GET['action'] ?? $_POST['action'] ?? ($data['action'] ?? '');
 
     if ($action === 'save_product') {
         $id          = isset($_POST['id']) && $_POST['id'] !== '' ? intval($_POST['id']) : null;
-        $name        = trim($_POST['name'] ?? '');
-        $category    = trim($_POST['category'] ?? '');
+        $name        = trim((string)($_POST['name'] ?? ''));
+        $category    = trim((string)($_POST['category'] ?? ''));
         $price       = floatval($_POST['price'] ?? -1);
         $stock       = intval($_POST['stock'] ?? -1);
-        $description = $_POST['description'] ?? '';
+        $description = trim((string)($_POST['description'] ?? ''));
         $featured    = isset($_POST['featured']) && ($_POST['featured'] === '1' || $_POST['featured'] === 'true') ? 1 : 0;
 
-        if ($name === '' || $category === '' || $price < 0 || $stock < 0) {
+        $allowedCategories = ['الخيام', 'الكراسي', 'الطاولات', 'الديكورات', 'الإضاءة', 'الأثاث'];
+
+        if (
+            $name === '' ||
+            mb_strlen($name) > 150 ||
+            !in_array($category, $allowedCategories, true) ||
+            $price < 0 || $price > 10000000 ||
+            $stock < 0 || $stock > 100000 ||
+            mb_strlen($description) > 2000
+        ) {
             jsonResponse(['success' => false, 'message' => 'بيانات المنتج غير صحيحة'], 400);
         }
 
-        $uploadDir = __DIR__ . '/../images/';
+        $uploadDir    = __DIR__ . '/../images/';
         $newImagePath = null;
 
-        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $fileName   = time() . '_' . basename($_FILES['image']['name']);
-            $targetFile = $uploadDir . $fileName;
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
-                $newImagePath = '../../images/' . $fileName;
+        if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $savedFile    = validateAndSaveImage($_FILES['image'], $uploadDir);
+                $newImagePath = '../../images/' . $savedFile;
+            } catch (RuntimeException $ex) {
+                jsonResponse(['success' => false, 'message' => $ex->getMessage()], 400);
             }
         }
 
         $features = $_POST['features'] ?? [];
         if (is_string($features)) {
-            $decoded = json_decode($features, true);
+            $decoded  = json_decode($features, true);
             $features = is_array($decoded) ? $decoded : [];
         }
 
@@ -126,9 +135,9 @@ if ($method === 'POST') {
 
             $pdo->prepare("DELETE FROM features WHERE product_id = ?")->execute([$id]);
             $stmtFeat = $pdo->prepare("INSERT INTO features (product_id, feature_text) VALUES (?, ?)");
-            foreach ($features as $f) {
+            foreach (array_slice((array)$features, 0, 10) as $f) {
                 $f = trim((string)$f);
-                if ($f !== '') {
+                if ($f !== '' && mb_strlen($f) <= 200) {
                     $stmtFeat->execute([$id, $f]);
                 }
             }
@@ -144,9 +153,9 @@ if ($method === 'POST') {
             $newId = (int)$pdo->lastInsertId();
 
             $stmtFeat = $pdo->prepare("INSERT INTO features (product_id, feature_text) VALUES (?, ?)");
-            foreach ($features as $f) {
+            foreach (array_slice((array)$features, 0, 10) as $f) {
                 $f = trim((string)$f);
-                if ($f !== '') {
+                if ($f !== '' && mb_strlen($f) <= 200) {
                     $stmtFeat->execute([$newId, $f]);
                 }
             }
@@ -156,9 +165,8 @@ if ($method === 'POST') {
     }
 
     if ($action === 'delete_product') {
-        $data = getRequestData();
-        $id   = intval($data['id'] ?? $_GET['id'] ?? 0);
-        if (!$id) {
+        $id = intval($data['id'] ?? $_GET['id'] ?? 0);
+        if ($id <= 0) {
             jsonResponse(['success' => false, 'message' => 'معرف غير صالح'], 400);
         }
 
@@ -170,8 +178,9 @@ if ($method === 'POST') {
         $pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
 
         if ($product && !empty($product['image'])) {
-            $imgFile = __DIR__ . '/../images/' . basename($product['image']);
-            if (file_exists($imgFile)) {
+            $imagesRoot = realpath(__DIR__ . '/../images');
+            $imgFile    = realpath(__DIR__ . '/../images/' . basename($product['image']));
+            if ($imagesRoot && $imgFile && str_starts_with($imgFile, $imagesRoot . DIRECTORY_SEPARATOR) && is_file($imgFile)) {
                 @unlink($imgFile);
             }
         }
@@ -180,12 +189,11 @@ if ($method === 'POST') {
     }
 
     if ($action === 'update_booking_status') {
-        $data   = getRequestData();
-        $id     = intval($data['id'] ?? 0);
-        $status = trim($data['status'] ?? '');
+        $id      = intval($data['id'] ?? 0);
+        $status  = trim((string)($data['status'] ?? ''));
         $allowed = ['pending', 'confirmed', 'cancelled'];
 
-        if (!$id || !in_array($status, $allowed, true)) {
+        if ($id <= 0 || !in_array($status, $allowed, true)) {
             jsonResponse(['success' => false, 'message' => 'بيانات غير صالحة'], 400);
         }
 

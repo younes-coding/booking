@@ -9,9 +9,9 @@ requireAdmin('../../login.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifySameOrigin()) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'طلب غير مصرح به']);
     exit;
 }
 

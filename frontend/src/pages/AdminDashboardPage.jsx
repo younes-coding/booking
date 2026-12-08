@@ -13,7 +13,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { resolveImageUrl } from '../utils/api';
+import { resolveImageUrl, secureFetch } from '../utils/api';
 import { GoldMotionButton } from '../components/MotionPrimitives';
 
 const EMPTY_FORM = {
@@ -115,9 +115,8 @@ export default function AdminDashboardPage() {
       form.features.forEach((f) => fd.append('features[]', f));
       if (form.imageFile) fd.append('image', form.imageFile);
 
-      const res = await fetch('./api/admin.php?action=save_product', {
+      const res = await secureFetch('./api/admin.php?action=save_product', {
         method: 'POST',
-        credentials: 'include',
         body: fd,
       });
       const data = await res.json();
@@ -134,9 +133,8 @@ export default function AdminDashboardPage() {
 
   const handleDeleteProduct = async (p) => {
     if (!window.confirm(`هل تريد حذف "${p.name}"؟`)) return;
-    const res = await fetch('./api/admin.php?action=delete_product', {
+    const res = await secureFetch('./api/admin.php?action=delete_product', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'delete_product', id: p.id }),
     });
@@ -148,9 +146,8 @@ export default function AdminDashboardPage() {
   };
 
   const handleBookingStatus = async (bookingId, newStatus) => {
-    const res = await fetch('./api/admin.php?action=update_booking_status', {
+    const res = await secureFetch('./api/admin.php?action=update_booking_status', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'update_booking_status', id: bookingId, status: newStatus }),
     });

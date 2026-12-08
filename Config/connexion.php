@@ -18,7 +18,8 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
-    // إذا فشل الاتصال، يظهر رسالة خطأ
-    die('فشل الاتصال بقاعدة البيانات: ' . $e->getMessage());
+    error_log('Database connection error: ' . $e->getMessage());
+    http_response_code(503);
+    die('عذراً، الخدمة غير متاحة مؤقتاً. يرجى المحاولة لاحقاً.');
 }
 ?>

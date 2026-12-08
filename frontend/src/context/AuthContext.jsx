@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { secureFetch, setCsrfToken, parseJsonSafe } from '../utils/api';
 
 const AuthContext = createContext(null);
 
@@ -9,7 +10,8 @@ export function AuthProvider({ children }) {
   const refreshAuth = useCallback(async () => {
     try {
       const res = await fetch('./api/auth.php', { credentials: 'include' });
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
+      if (data.csrfToken) setCsrfToken(data.csrfToken);
       setUser(data.loggedIn ? data.user : null);
     } catch {
       setUser(null);
@@ -23,13 +25,13 @@ export function AuthProvider({ children }) {
   }, [refreshAuth]);
 
   const login = async (email, password) => {
-    const res = await fetch('./api/auth.php', {
+    const res = await secureFetch('./api/auth.php', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'login', email, password }),
     });
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
+    if (data.csrfToken) setCsrfToken(data.csrfToken);
     if (!res.ok || !data.success) {
       throw new Error(data.message || 'فشل تسجيل الدخول');
     }
@@ -38,13 +40,13 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (form) => {
-    const res = await fetch('./api/auth.php', {
+    const res = await secureFetch('./api/auth.php', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'register', ...form }),
     });
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
+    if (data.csrfToken) setCsrfToken(data.csrfToken);
     if (!res.ok || !data.success) {
       throw new Error(data.message || 'فشل إنشاء الحساب');
     }
@@ -54,12 +56,15 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await fetch('./api/auth.php', {
+      const res = await secureFetch('./api/auth.php', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'logout' }),
       });
+      const data = await parseJsonSafe(res);
+      if (data.csrfToken) setCsrfToken(data.csrfToken);
+    } catch {
+      // Ignore network failure on logout
     } finally {
       setUser(null);
     }

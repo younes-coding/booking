@@ -87,12 +87,12 @@ $products = $result->fetchAll(PDO::FETCH_ASSOC);
       <div class="product-card" data-filter="<?php echo $product['category']; ?>">
         <div class="card-img">
           <img src="../../images/<?php echo basename($product['image']); ?>" class="product-img" alt="<?php echo htmlspecialchars($product['name']); ?>" onerror="this.src='../../images/table.jfif'">
-          <span class="cat-badge"><?php echo $product['category']; ?></span>
-          <span class="price-badge"><?php echo $product['price']; ?><span class="per">/حفل</span></span>
+          <span class="cat-badge"><?php echo htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8'); ?></span>
+          <span class="price-badge"><?php echo htmlspecialchars((string)$product['price'], ENT_QUOTES, 'UTF-8'); ?><span class="per">/حفل</span></span>
         </div>
         <div class="card-body">
-          <h3><?php echo $product['name']; ?></h3>
-          <p><?php echo $product['description']; ?></p>
+          <h3><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></h3>
+          <p><?php echo htmlspecialchars($product['description'], ENT_QUOTES, 'UTF-8'); ?></p>
           <div class="card-footer">
             <a href="detailproduct.php?id=<?php echo $product['id']; ?>" class="view-link">عرض التفاصيل →</a>
           </div>
