@@ -107,32 +107,31 @@ textarea {
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 .ambient-orb-1 {
-  width: 520px;
-  height: 520px;
-  top: -12%;
-  right: -8%;
-  background: radial-gradient(circle, rgba(227, 194, 99, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+  width: 680px;
+  height: 680px;
+  top: -18%;
+  right: -12%;
+  background: radial-gradient(circle, rgba(227, 194, 99, 0.18) 0%, rgba(227, 194, 99, 0.05) 45%, rgba(255, 255, 255, 0) 72%);
 }
 
 .ambient-orb-2 {
-  width: 600px;
-  height: 600px;
-  bottom: -15%;
-  left: -10%;
-  background: radial-gradient(circle, rgba(197, 155, 39, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+  width: 720px;
+  height: 720px;
+  bottom: -18%;
+  left: -14%;
+  background: radial-gradient(circle, rgba(197, 155, 39, 0.14) 0%, rgba(197, 155, 39, 0.04) 45%, rgba(255, 255, 255, 0) 72%);
 }
 
 .ambient-orb-3 {
-  width: 360px;
-  height: 360px;
-  top: 42%;
-  left: 35%;
-  background: radial-gradient(circle, rgba(243, 223, 153, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+  width: 480px;
+  height: 480px;
+  top: 40%;
+  left: 32%;
+  background: radial-gradient(circle, rgba(243, 223, 153, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
 }
 
 .gold-mote {
@@ -558,6 +557,17 @@ textarea {
   display: flex;
   width: max-content;
   gap: 48px;
+  will-change: transform;
+  animation: lwMarquee 28s linear infinite;
+}
+
+@keyframes lwMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
 }
 
 .lw-marquee-item {
@@ -1621,6 +1631,40 @@ textarea {
   .lw-auth-panel {
     border-left: none;
     border-bottom: 1px solid var(--border-gold);
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile GPU & scroll performance optimizations */
+  .lw-navbar,
+  .lw-navbar.scrolled,
+  .lw-mobile-drawer,
+  .lw-price-badge,
+  .lw-cat-badge {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .lw-navbar,
+  .lw-navbar.scrolled {
+    background: rgba(255, 255, 255, 0.97);
+  }
+  .lw-price-badge {
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .lw-cat-badge {
+    background: rgba(31, 27, 22, 0.85);
+  }
+  .lw-section {
+    padding: 64px 5%;
+    contain: layout style;
+  }
+  .lw-product-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 360px;
+  }
+  .lw-hero-crest-ring,
+  .lw-hero-crest-ring-inner {
+    opacity: 0.55;
   }
 }
 

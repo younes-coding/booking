@@ -19,6 +19,8 @@ export default function ProductCard({ product, index = 0 }) {
         <img
           src={resolveImageUrl(product.image)}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.currentTarget.src = './images/table.jfif';
           }}

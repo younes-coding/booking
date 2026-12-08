@@ -11,6 +11,7 @@ import {
   GoldMotionButton,
 } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../utils/useIsMobile';
 
 const MARQUEE_ITEMS = [
   'تصاميم زفاف ملكية حصرية',
@@ -62,6 +63,7 @@ const REVIEWS = [
 
 export default function HomePage() {
   const { isLoggedIn } = useAuth();
+  const isMobile = useIsMobile();
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -85,25 +87,38 @@ export default function HomePage() {
       <section className="lw-hero">
         <motion.div
           className="lw-hero-media"
-          initial={{ scale: 1.08 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+          initial={{ scale: 1.04 }}
+          animate={isMobile ? { scale: 1 } : { scale: [1.06, 1] }}
+          transition={
+            isMobile
+              ? { duration: 0.7, ease: 'easeOut' }
+              : { duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
+          }
         >
-          <img src="./images/weding.jfif" alt="Luxury Wedding" />
+          <img src="./images/weding.jfif" alt="Luxury Wedding" decoding="async" fetchpriority="high" />
         </motion.div>
         <div className="lw-hero-overlay" />
 
-        {/* Architectural Rotating Gold Rings */}
-        <motion.div
-          className="lw-hero-crest-ring"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-        />
-        <motion.div
-          className="lw-hero-crest-ring-inner"
-          animate={{ rotate: -360 }}
-          transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-        />
+        {/* Architectural Rotating Gold Rings (animated on desktop, static on mobile for 60fps) */}
+        {isMobile ? (
+          <>
+            <div className="lw-hero-crest-ring" />
+            <div className="lw-hero-crest-ring-inner" />
+          </>
+        ) : (
+          <>
+            <motion.div
+              className="lw-hero-crest-ring"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
+            />
+            <motion.div
+              className="lw-hero-crest-ring-inner"
+              animate={{ rotate: -360 }}
+              transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+            />
+          </>
+        )}
 
         <div className="lw-hero-content">
           <motion.div
@@ -178,20 +193,16 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-      {/* ── INFINITE LUXURY MARQUEE ── */}
+      {/* ── INFINITE LUXURY MARQUEE (Pure GPU CSS Animation) ── */}
       <div className="lw-marquee-wrap">
-        <motion.div
-          className="lw-marquee-track"
-          animate={{ x: ['0%', '50%'] }}
-          transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-        >
+        <div className="lw-marquee-track">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
             <div key={idx} className="lw-marquee-item">
               <span className="lw-marquee-diamond">✦</span>
               <span>{item}</span>
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       {/* ── STATS RIBBON ── */}

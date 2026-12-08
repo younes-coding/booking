@@ -23,8 +23,8 @@ export function LuxuryReveal({
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{
-        duration: 0.72,
-        delay,
+        duration: 0.48,
+        delay: Math.min(delay, 0.24),
         ease: [0.22, 1, 0.36, 1],
       }}
       className={className}

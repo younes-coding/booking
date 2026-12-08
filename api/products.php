@@ -2,6 +2,10 @@
 // api/products.php
 require_once __DIR__ . '/bootstrap.php';
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    header('Cache-Control: public, max-age=60');
+}
+
 $pdo = getDb();
 
 if (isset($_GET['id'])) {
