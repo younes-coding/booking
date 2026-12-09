@@ -124,8 +124,8 @@ export default function HomePage() {
           }
         >
           <img
-            src="./images/weding.jfif"
-            alt="Luxury Wedding"
+            src="./images/hero-couple.jpg"
+            alt="عروسان في حفل زفاف فاخر - Luxury Wedding"
             decoding="async"
             fetchpriority="high"
           />
