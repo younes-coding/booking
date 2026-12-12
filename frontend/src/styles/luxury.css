@@ -1901,10 +1901,10 @@ textarea {
   --ink: #29251f;
   --ink-soft: #625b50;
   --muted: #82796c;
-  --gold: #d4af37;
-  --gold-bright: #f0d777;
+  --gold: #e0b936;
+  --gold-bright: #f5df7a;
   --gold-deep: #826315;
-  --gold-gradient: linear-gradient(135deg, #f2dc80 0%, #d4af37 52%, #bd9428 100%);
+  --gold-gradient: linear-gradient(135deg, #f7e58f 0%, #edcf58 52%, #dfb936 100%);
   --bg-ivory: #fbfaf7;
   --bg-white: #fff;
   --bg-champagne: #f5f0e5;
@@ -1927,7 +1927,7 @@ button, input, select, textarea { font: inherit; }
   border: 1px solid rgba(129, 94, 24, .2);
   box-shadow: 0 7px 18px rgba(166, 124, 24, .24);
 }
-.lw-btn-gold:hover { background: linear-gradient(135deg, #f5e18f, #d4af37); box-shadow: 0 10px 24px rgba(166,124,24,.3); }
+.lw-btn-gold:hover { background: linear-gradient(135deg, #f9e99f, #e9c64a); box-shadow: 0 10px 24px rgba(166,124,24,.3); }
 .lw-btn-outline { background: #fffdf8; color: var(--gold-deep); border-color: var(--gold); }
 .lw-btn-outline:hover { background: #f5e8c2; color: #60460f; }
 .lw-filter-pill.active { color: #2b2418; border-color: rgba(129,94,24,.18); }
