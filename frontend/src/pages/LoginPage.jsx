@@ -185,7 +185,7 @@ export default function LoginPage() {
                     fontWeight: 700,
                     fontSize: 14,
                     cursor: 'pointer',
-                    color: active ? '#fff' : 'var(--ink-soft)',
+                    color: active ? 'var(--ink)' : 'var(--ink-soft)',
                     zIndex: 1,
                   }}
                 >

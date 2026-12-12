@@ -1901,10 +1901,10 @@ textarea {
   --ink: #29251f;
   --ink-soft: #625b50;
   --muted: #82796c;
-  --gold: #c99b32;
-  --gold-bright: #e5c36a;
-  --gold-deep: #805e18;
-  --gold-gradient: linear-gradient(135deg, #e1bd59 0%, #c99b32 48%, #ad7e20 100%);
+  --gold: #d4af37;
+  --gold-bright: #f0d777;
+  --gold-deep: #826315;
+  --gold-gradient: linear-gradient(135deg, #f2dc80 0%, #d4af37 52%, #bd9428 100%);
   --bg-ivory: #fbfaf7;
   --bg-white: #fff;
   --bg-champagne: #f5f0e5;
@@ -1915,6 +1915,7 @@ textarea {
 }
 html { scroll-behavior: smooth; }
 body { background: #fbfaf7; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#root { width: 100%; max-width: 100%; min-height: 100vh; overflow-x: clip; }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid rgba(181,139,53,.48); outline-offset: 3px; }
 .lw-navbar { padding: 13px clamp(18px, 5vw, 76px); background: rgba(251,250,247,.92); border-bottom-color: rgba(41,37,31,.07); }
@@ -1926,7 +1927,7 @@ button, input, select, textarea { font: inherit; }
   border: 1px solid rgba(129, 94, 24, .2);
   box-shadow: 0 7px 18px rgba(166, 124, 24, .24);
 }
-.lw-btn-gold:hover { background: linear-gradient(135deg, #e8c96e, #c99b32); box-shadow: 0 10px 24px rgba(166,124,24,.3); }
+.lw-btn-gold:hover { background: linear-gradient(135deg, #f5e18f, #d4af37); box-shadow: 0 10px 24px rgba(166,124,24,.3); }
 .lw-btn-outline { background: #fffdf8; color: var(--gold-deep); border-color: var(--gold); }
 .lw-btn-outline:hover { background: #f5e8c2; color: #60460f; }
 .lw-filter-pill.active { color: #2b2418; border-color: rgba(129,94,24,.18); }
@@ -1966,8 +1967,6 @@ button, input, select, textarea { font: inherit; }
   .lw-reviews-grid, .lw-steps-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
   .lw-footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
   .lw-filter-bar { top: 64px; flex-direction: column; align-items: stretch; gap: 14px; }
-  .lw-filter-pills { overflow-x: auto; flex-wrap: nowrap; padding: 2px 0 8px; }
-  .lw-filter-pill { flex: 0 0 auto; }
   .lw-search-box { width: 100%; }
 }
 @media (max-width: 768px) {
@@ -1976,7 +1975,11 @@ button, input, select, textarea { font: inherit; }
   .lw-detail-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 22px; }
   .lw-detail-image-box { max-height: 480px; }
   .lw-calendar-card { padding: 22px; }
-  .lw-filter-bar { position: relative; top: auto; margin-top: 20px; padding-inline: 20px; }
+  .lw-filter-bar { position: relative; top: auto; margin: 20px auto 0; padding-inline: 20px; width: 100%; min-width: 0; }
+  .lw-filter-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; min-width: 0; overflow: visible; flex-wrap: initial; gap: 8px; padding: 0; }
+  .lw-filter-pills > span:first-child { grid-column: 1 / -1; margin: 0 0 2px !important; }
+  .lw-filter-pill { width: 100%; min-width: 0; padding-inline: 8px; white-space: nowrap; text-align: center; font-size: 13px; }
+  .lw-search-box { min-width: 0; }
   .lw-admin-sidebar { justify-content: flex-start; }
   .lw-admin-nav-btn { min-height: 44px; }
   .lw-mobile-drawer { max-height: calc(100dvh - 86px); overflow-y: auto; overscroll-behavior: contain; }
@@ -1987,7 +1990,7 @@ button, input, select, textarea { font: inherit; }
   .lw-brand-text h2 { font-size: 17px; }
   .lw-brand-text p { font-size: 10px; }
   .lw-hero { padding: 108px 20px 42px; }
-  .lw-hero-media img { object-position: 56% center; }
+  .lw-hero-media img { object-position: 50% center; }
   .lw-hero-title { font-size: clamp(34px,10vw,48px); }
   .lw-hero-subtitle { font-size: 15px; line-height: 1.8; }
   .lw-hero-btns { align-items: stretch; flex-direction: column; }
@@ -2028,6 +2031,7 @@ button, input, select, textarea { font: inherit; }
   .lw-section, .lw-container { padding-inline: 14px; }
   .lw-footer-grid { grid-template-columns: 1fr; }
   .lw-stats-grid { grid-template-columns: 1fr 1fr; }
+  .lw-filter-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lw-cal-header h3 { font-size: 16px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
