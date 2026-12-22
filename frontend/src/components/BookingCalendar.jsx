@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 const MONTHS_AR = [
   'جانفي',
@@ -83,33 +82,33 @@ export default function BookingCalendar({
 
   return (
     <div>
-      <div className="lw-cal-header">
+      <div className="ds-cal-header">
         <button
           type="button"
           onClick={prevMonth}
-          className="lw-btn-outline"
-          style={{ padding: '7px 12px', borderRadius: 10 }}
+          className="ds-btn-outline-subtle"
+          style={{ width: 38, height: 38, padding: 0, borderRadius: '50%' }}
         >
           <ChevronRight size={18} />
         </button>
 
-        <h3 style={{ fontSize: 19, fontWeight: 800, color: 'var(--ink)' }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--ab-ink)' }}>
           {MONTHS_AR[viewMonth]} {viewYear}
         </h3>
 
         <button
           type="button"
           onClick={nextMonth}
-          className="lw-btn-outline"
-          style={{ padding: '7px 12px', borderRadius: 10 }}
+          className="ds-btn-outline-subtle"
+          style={{ width: 38, height: 38, padding: 0, borderRadius: '50%' }}
         >
           <ChevronLeft size={18} />
         </button>
       </div>
 
-      <div className="lw-cal-grid">
+      <div className="ds-cal-grid">
         {DAYS_AR.map((dayName) => (
-          <div key={dayName} className="lw-cal-day-name">
+          <div key={dayName} className="ds-cal-day-name">
             {dayName}
           </div>
         ))}
@@ -124,7 +123,7 @@ export default function BookingCalendar({
             startDate && endDate && dateStr > startDate && dateStr < endDate;
 
           const cls = [
-            'lw-cal-cell',
+            'ds-cal-cell',
             isPast ? 'past' : '',
             isBooked ? 'booked' : '',
             isSelected ? 'selected' : '',
@@ -134,19 +133,16 @@ export default function BookingCalendar({
             .join(' ');
 
           return (
-            <motion.button
+            <button
               key={dateStr}
               type="button"
               disabled={isPast || isBooked}
-              whileHover={!isPast && !isBooked ? { scale: 1.06 } : undefined}
-              whileTap={!isPast && !isBooked ? { scale: 0.94 } : undefined}
               onClick={() => handleDayClick(dateStr)}
               className={cls}
               title={isBooked ? 'محجوز بالكامل' : dateStr}
             >
               <span>{day}</span>
-              {isBooked && <span style={{ fontSize: 9, fontWeight: 700 }}>محجوز</span>}
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -158,7 +154,7 @@ export default function BookingCalendar({
           gap: 18,
           marginTop: 18,
           fontSize: 12.5,
-          color: 'var(--muted)',
+          color: 'var(--ab-muted)',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -166,9 +162,9 @@ export default function BookingCalendar({
             style={{
               width: 12,
               height: 12,
-              borderRadius: 4,
-              background: 'var(--bg-ivory)',
-              border: '1px solid var(--border-gold)',
+              borderRadius: '50%',
+              border: '1px solid var(--ab-hairline)',
+              background: '#fff',
             }}
           />
           متاح
@@ -178,20 +174,20 @@ export default function BookingCalendar({
             style={{
               width: 12,
               height: 12,
-              borderRadius: 4,
-              background: 'var(--gold-gradient)',
+              borderRadius: '50%',
+              background: 'var(--ab-ink)',
             }}
           />
-          الفترة المختارة
+          المحدد
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span
             style={{
               width: 12,
               height: 12,
-              borderRadius: 4,
-              background: 'var(--danger-bg)',
-              border: '1px solid rgba(185,28,28,0.3)',
+              borderRadius: '50%',
+              background: 'var(--ab-error-bg)',
+              border: '1px solid rgba(193,53,21,0.35)',
             }}
           />
           محجوز بالكامل

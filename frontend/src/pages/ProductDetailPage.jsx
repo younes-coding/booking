@@ -1,7 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, CalendarDays, Check, Lock, ShoppingBag, AlertCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Lock,
+  ShoppingBag,
+  AlertCircle,
+  Star,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
 import {
   fetchProductById,
   fetchBookedDates,
@@ -9,7 +17,6 @@ import {
   resolveImageUrl,
 } from '../utils/api';
 import BookingCalendar from '../components/BookingCalendar';
-import { GoldMotionButton, LuxuryReveal } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProductDetailPage() {
@@ -52,7 +59,7 @@ export default function ProductDetailPage() {
       } else {
         setDateStatus({
           type: 'available',
-          message: `الفترة متاحة (${s}${e !== s ? ` ← ${e}` : ''})`,
+          message: `الفترة متاحة للحجز (${s}${e !== s ? ` ← ${e}` : ''})`,
         });
       }
     } catch {
@@ -63,9 +70,17 @@ export default function ProductDetailPage() {
     }
   };
 
+  const daysCount = useMemo(() => {
+    if (!startDate || !endDate) return 1;
+    const ms = new Date(endDate) - new Date(startDate);
+    return Math.max(1, Math.floor(ms / 86400000));
+  }, [startDate, endDate]);
+
   const handleBookClick = () => {
     const query =
-      startDate && endDate ? `?start=${encodeURIComponent(startDate)}&end=${encodeURIComponent(endDate)}` : '';
+      startDate && endDate
+        ? `?start=${encodeURIComponent(startDate)}&end=${encodeURIComponent(endDate)}`
+        : '';
     if (isLoggedIn) {
       navigate(`/booking/${id}${query}`);
     } else {
@@ -75,159 +90,226 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="lw-container" style={{ textAlign: 'center', paddingTop: 150 }}>
-        <p style={{ color: 'var(--gold-deep)', fontWeight: 700 }}>جاري تحميل تفاصيل المنتج...</p>
+      <div className="ds-container" style={{ textAlign: 'center', paddingTop: 96 }}>
+        <p style={{ color: 'var(--ab-muted)', fontWeight: 600 }}>جاري تحميل تفاصيل المنتج...</p>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="lw-container" style={{ textAlign: 'center', paddingTop: 150 }}>
+      <div className="ds-container" style={{ textAlign: 'center', paddingTop: 96 }}>
         <h2 style={{ marginBottom: 16 }}>المنتج غير موجود</h2>
-        <Link to="/products">
-          <GoldMotionButton variant="gold">العودة للمنتجات</GoldMotionButton>
+        <Link to="/products" className="ds-btn-primary">
+          العودة للمنتجات
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="lw-container">
-      <div style={{ marginBottom: 22 }}>
+    <div className="ds-container">
+      <div style={{ marginBottom: 18 }}>
         <Link
           to="/products"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            color: 'var(--gold-deep)',
-            fontWeight: 700,
+            color: 'var(--ab-ink)',
+            fontWeight: 600,
             fontSize: 14,
           }}
         >
           <ArrowRight size={16} />
-          <span>العودة إلى المنتجات</span>
+          <span>العودة إلى الكتالوج</span>
         </Link>
       </div>
 
-      <motion.div
-        className="lw-detail-grid"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55 }}
+      <h1 style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, marginBottom: 8 }}>
+        {product.name}
+      </h1>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+          flexWrap: 'wrap',
+          fontSize: 14,
+          color: 'var(--ab-muted)',
+          marginBottom: 20,
+        }}
       >
-        <div className="lw-detail-image-box">
-          <motion.img
-            src={resolveImageUrl(product.image)}
-            alt={product.name}
-            initial={{ scale: 1.05 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.8 }}
-            onError={(e) => {
-              e.currentTarget.src = './images/table.jfif';
-            }}
-          />
-        </div>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--ab-ink)', fontWeight: 700 }}>
+          <Star size={14} fill="#222222" color="#222222" /> 4.95
+        </span>
+        <span>·</span>
+        <span>{product.category}</span>
+        <span>·</span>
+        <span className="tabular-nums">المخزون الكلي: {product.quantity}</span>
+      </div>
 
+      <div className="ds-detail-hero-img">
+        <img
+          src={resolveImageUrl(product.image)}
+          alt={product.name}
+          onError={(e) => {
+            e.currentTarget.src = './images/table.jfif';
+          }}
+        />
+      </div>
+
+      <div className="ds-detail-layout">
+        {/* Left / Main Body */}
         <div>
-          <span className="lw-section-tag">{product.category}</span>
-          <h1 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', color: 'var(--ink)', marginBottom: 8 }}>
-            {product.name}
-          </h1>
-
-          <div className="lw-detail-price">
-            <strong>{Number(product.price).toLocaleString()}</strong>
-            <span style={{ color: 'var(--gold-deep)', fontWeight: 700 }}>DA</span>
-            <span style={{ color: 'var(--muted)', fontSize: 13 }}>/ الحفل</span>
-          </div>
-
-          <p style={{ color: 'var(--ink-soft)', fontSize: 15.5, lineHeight: 1.85, marginBottom: 24 }}>
+          <h2 style={{ fontSize: 21, fontWeight: 700, marginBottom: 10 }}>
+            عن هذا التجهيز
+          </h2>
+          <p style={{ fontSize: 15.5, color: 'var(--ab-body)', lineHeight: 1.75 }}>
             {product.description}
           </p>
 
-          <div>
-            <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>المميزات</h3>
-            {product.features && product.features.length > 0 ? (
-              <ul className="lw-features-list">
-                {product.features.map((feat, i) => (
-                  <li key={i} className="lw-feature-item">
-                    <Check size={16} color="#C59B27" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ color: 'var(--muted)', fontSize: 14, marginTop: 8 }}>
-                جودة عالية وتجهيز متكامل ليوم الزفاف.
-              </p>
-            )}
+          {/* Airbnb Signature Rating Display */}
+          <div className="ds-rating-showcase">
+            <div style={{ textAlign: 'center' }}>
+              <div className="ds-rating-num tabular-nums">4.95</div>
+              <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>مفضل لدى العرسان</div>
+            </div>
+            <div style={{ width: 1, height: 48, background: 'var(--ab-hairline-soft)' }} />
+            <div style={{ fontSize: 14, color: 'var(--ab-body)', maxWidth: 260 }}>
+              أحد أكثر تجهيزات الزفاف تقييماً في هذا القسم من حيث النظافة ودقة التوصيل.
+            </div>
+          </div>
+
+          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>المميزات المتوفرة</h2>
+          {product.features && product.features.length > 0 ? (
+            <div className="ds-amenity-grid">
+              {product.features.map((feat, i) => (
+                <div key={i} className="ds-amenity-row">
+                  <Check size={17} color="#222222" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="ds-amenity-grid">
+              <div className="ds-amenity-row">
+                <Truck size={17} />
+                <span>توصيل وتركيب متوفر</span>
+              </div>
+              <div className="ds-amenity-row">
+                <ShieldCheck size={17} />
+                <span>جودة عالية وتعقيم قبل التسليم</span>
+              </div>
+            </div>
+          )}
+
+          <div style={{ height: 1, background: 'var(--ab-hairline-soft)', margin: '28px 0' }} />
+
+          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>
+            التواريخ المتاحة والمحجوزة
+          </h2>
+          <p style={{ fontSize: 14, color: 'var(--ab-muted)', marginBottom: 20 }}>
+            انقر على تاريخ البداية ثم تاريخ النهاية للتحقق من التوفر
+          </p>
+
+          <div className="ds-card">
+            <BookingCalendar
+              bookedDates={bookedDates}
+              startDate={startDate}
+              endDate={endDate}
+              onSelectRange={handleSelectRange}
+            />
           </div>
         </div>
-      </motion.div>
 
-      <LuxuryReveal className="lw-calendar-card">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 22,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CalendarDays size={22} color="#C59B27" />
-            <h2 style={{ fontSize: 24, color: 'var(--ink)' }}>التواريخ المتاحة والمحجوزة</h2>
+        {/* Right / Sticky Reservation Card (Airbnb Pattern) */}
+        <aside className="ds-reservation-card">
+          <div style={{ marginBottom: 16 }}>
+            <span className="tabular-nums" style={{ fontSize: 24, fontWeight: 800, color: 'var(--ab-ink)' }}>
+              {Number(product.price).toLocaleString()} DA
+            </span>{' '}
+            <span style={{ fontSize: 14, color: 'var(--ab-muted)' }}>/ للحفل</span>
           </div>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-            انقر على تاريخ البداية ثم تاريخ النهاية للتحقق
-          </span>
-        </div>
 
-        <BookingCalendar
-          bookedDates={bookedDates}
-          startDate={startDate}
-          endDate={endDate}
-          onSelectRange={handleSelectRange}
-        />
-
-        {dateStatus && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`lw-alert ${
-              dateStatus.type === 'taken' ? 'lw-alert-error' : 'lw-alert-success'
-            }`}
-            style={{ marginTop: 20, marginBottom: 0 }}
+          <div
+            style={{
+              border: '1px solid var(--ab-border-strong)',
+              borderRadius: 'var(--r-sm)',
+              overflow: 'hidden',
+              marginBottom: 16,
+            }}
           >
-            {dateStatus.type === 'taken' ? <AlertCircle size={18} /> : <Check size={18} />}
-            <span>{dateStatus.message}</span>
-          </motion.div>
-        )}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+              <div style={{ padding: '10px 12px', borderLeft: '1px solid var(--ab-hairline)' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ab-ink)' }}>البداية</div>
+                <div className="tabular-nums" style={{ fontSize: 13.5, color: startDate ? 'var(--ab-ink)' : 'var(--ab-muted)' }}>
+                  {startDate || 'اختر من التقويم'}
+                </div>
+              </div>
+              <div style={{ padding: '10px 12px' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ab-ink)' }}>النهاية</div>
+                <div className="tabular-nums" style={{ fontSize: 13.5, color: endDate ? 'var(--ab-ink)' : 'var(--ab-muted)' }}>
+                  {endDate || 'اختر من التقويم'}
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div style={{ marginTop: 26, display: 'flex', justifyContent: 'center' }}>
-          <GoldMotionButton
-            variant="gold"
+          {dateStatus && (
+            <div
+              className={`ds-alert ${
+                dateStatus.type === 'taken' ? 'ds-alert-error' : 'ds-alert-success'
+              }`}
+              style={{ marginBottom: 14 }}
+            >
+              {dateStatus.type === 'taken' ? <AlertCircle size={17} /> : <Check size={17} />}
+              <span>{dateStatus.message}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="ds-btn-primary"
+            style={{ width: '100%' }}
             disabled={dateStatus?.type === 'taken'}
             onClick={handleBookClick}
-            style={{ padding: '14px 44px', fontSize: 16 }}
           >
             {isLoggedIn ? (
               <>
-                <ShoppingBag size={18} />
+                <ShoppingBag size={17} />
                 <span>احجز الآن</span>
               </>
             ) : (
               <>
-                <Lock size={18} />
+                <Lock size={17} />
                 <span>سجّل دخولك للحجز</span>
               </>
             )}
-          </GoldMotionButton>
-        </div>
-      </LuxuryReveal>
+          </button>
+
+          <p style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--ab-muted)', marginTop: 10 }}>
+            لن يتم خصم أي مبلغ الآن
+          </p>
+
+          <div
+            style={{
+              marginTop: 18,
+              paddingTop: 16,
+              borderTop: '1px solid var(--ab-hairline-soft)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontSize: 15,
+              fontWeight: 700,
+            }}
+          >
+            <span>التقدير المبدئي ({daysCount} يوم)</span>
+            <span className="tabular-nums">
+              {(Number(product.price) * daysCount).toLocaleString()} DA
+            </span>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

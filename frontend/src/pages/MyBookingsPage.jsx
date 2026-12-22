@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Package, Clock, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
+import { Calendar, Package, Clock, CheckCircle2, XCircle, Store } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { fetchMyBookings, resolveImageUrl } from '../utils/api';
-import { GoldMotionButton } from '../components/MotionPrimitives';
 
 const FILTERS = [
   { key: 'all', label: 'الكل' },
@@ -47,43 +46,28 @@ export default function MyBookingsPage() {
   }, [bookings, filter]);
 
   return (
-    <div className="lw-container">
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        style={{ textAlign: 'center', marginBottom: 34 }}
-      >
-        <span className="lw-section-tag">حسابي</span>
-        <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', marginBottom: 8 }}>حجوزاتي</h1>
-        <p style={{ color: 'var(--muted)' }}>تتبع جميع حجوزاتك ومواعيد مناسباتك بكل سهولة</p>
-      </motion.div>
-
-      <div className="lw-stats-grid" style={{ marginBottom: 34 }}>
-        <div className="lw-stat-box">
-          <div className="lw-stat-value">{stats.total}</div>
-          <div className="lw-stat-label">إجمالي الحجوزات</div>
-        </div>
-        <div className="lw-stat-box">
-          <div className="lw-stat-value" style={{ WebkitTextFillColor: '#15803d' }}>
-            {stats.confirmed}
-          </div>
-          <div className="lw-stat-label">المؤكدة</div>
-        </div>
-        <div className="lw-stat-box">
-          <div className="lw-stat-value" style={{ WebkitTextFillColor: '#b45309' }}>
-            {stats.pending}
-          </div>
-          <div className="lw-stat-label">قيد الانتظار</div>
-        </div>
-        <div className="lw-stat-box">
-          <div className="lw-stat-value" style={{ WebkitTextFillColor: '#b91c1c' }}>
-            {stats.cancelled}
-          </div>
-          <div className="lw-stat-label">الملغاة</div>
-        </div>
+    <div className="ds-container">
+      <div style={{ marginBottom: 24 }}>
+        <h1 style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, marginBottom: 4 }}>
+          حجوزاتي
+        </h1>
+        <p style={{ color: 'var(--ab-muted)', fontSize: 15 }}>
+          تتبع حالة طلباتك ومواعيد مناسباتك القادمة
+        </p>
       </div>
 
-      <div className="lw-filter-pills" style={{ justifyContent: 'center', marginBottom: 28 }}>
+      {/* Filter Tabs */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          flexWrap: 'wrap',
+          marginBottom: 24,
+          paddingBottom: 16,
+          borderBottom: '1px solid var(--ab-hairline-soft)',
+        }}
+      >
         {FILTERS.map((f) => {
           const active = filter === f.key;
           const count = f.key === 'all' ? stats.total : stats[f.key] || 0;
@@ -92,56 +76,54 @@ export default function MyBookingsPage() {
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`lw-filter-pill ${active ? 'active' : ''}`}
+              className="ds-btn-outline-subtle tabular-nums"
+              style={{
+                borderRadius: 'var(--r-full)',
+                borderColor: active ? 'var(--ab-ink)' : 'var(--ab-hairline)',
+                background: active ? 'var(--ab-ink)' : 'var(--ab-canvas)',
+                color: active ? '#fff' : 'var(--ab-ink)',
+              }}
             >
-              {active && (
-                <motion.span
-                  layoutId="myBookingsFilter"
-                  className="lw-filter-pill-bg"
-                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                />
-              )}
               {f.label} ({count})
             </button>
           );
         })}
       </div>
 
-      {error && <div className="lw-alert lw-alert-error">{error}</div>}
+      {error && <div className="ds-alert ds-alert-error">{error}</div>}
 
       {loading ? (
-        <div className="lw-card" style={{ textAlign: 'center', padding: 48 }}>
+        <div className="ds-card" style={{ textAlign: 'center', padding: 48 }}>
           جاري تحميل الحجوزات...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="lw-card" style={{ textAlign: 'center', padding: '56px 24px' }}>
-          <Sparkles size={36} color="#C59B27" style={{ marginBottom: 14 }} />
-          <h2 style={{ fontSize: 24, marginBottom: 8 }}>لا توجد حجوزات بعد</h2>
-          <p style={{ color: 'var(--muted)', marginBottom: 24 }}>
-            تصفح منتجاتنا الفاخرة وابدأ بحجز معدات زفافك المثالي
+        <div className="ds-card" style={{ textAlign: 'center', padding: '52px 24px' }}>
+          <Store size={36} color="#6a6a6a" style={{ marginBottom: 12 }} />
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>لا توجد حجوزات بعد</h2>
+          <p style={{ color: 'var(--ab-muted)', marginBottom: 22 }}>
+            تصفح منتجاتنا واختر التجهيزات المناسبة لحفلك القادم
           </p>
-          <Link to="/products">
-            <GoldMotionButton variant="gold">تصفح المنتجات</GoldMotionButton>
+          <Link to="/products" className="ds-btn-primary">
+            استكشف المنتجات
           </Link>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <AnimatePresence>
-            {filtered.map((b, i) => (
+            {filtered.map((b) => (
               <motion.div
                 key={b.id}
                 layout
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ delay: i * 0.04 }}
-                className="lw-card"
+                exit={{ opacity: 0 }}
+                className="ds-card"
                 style={{
-                  padding: 20,
+                  padding: 18,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 20,
+                  gap: 18,
                   flexWrap: 'wrap',
                 }}
               >
@@ -150,64 +132,58 @@ export default function MyBookingsPage() {
                     src={resolveImageUrl(b.product_image)}
                     alt={b.product_name}
                     style={{
-                      width: 84,
-                      height: 84,
-                      borderRadius: 14,
+                      width: 82,
+                      height: 82,
+                      borderRadius: 12,
                       objectFit: 'cover',
-                      border: '1px solid var(--border-gold)',
+                      background: 'var(--ab-surface-strong)',
                     }}
                     onError={(e) => {
                       e.currentTarget.src = './images/table.jfif';
                     }}
                   />
                   <div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 4 }}>
-                      رقم الحجز #{String(b.id).padStart(6, '0')}
+                    <div className="tabular-nums" style={{ fontSize: 12, color: 'var(--ab-muted)', marginBottom: 2 }}>
+                      حجز #{String(b.id).padStart(6, '0')}
                     </div>
-                    <h3 style={{ fontSize: 19, marginBottom: 6 }}>{b.product_name || '—'}</h3>
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 14,
-                        fontSize: 13,
-                        color: 'var(--ink-soft)',
-                      }}
-                    >
+                    <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>
+                      {b.product_name || '—'}
+                    </h3>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 13, color: 'var(--ab-body)' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        <Calendar size={14} color="#C59B27" /> {b.event_date}
+                        <Calendar size={14} color="#6a6a6a" /> {b.event_date}
                       </span>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        <Clock size={14} color="#C59B27" /> {b.start_date} ← {b.end_date}
+                        <Clock size={14} color="#6a6a6a" /> {b.start_date} ← {b.end_date}
                       </span>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        <Package size={14} color="#C59B27" /> الكمية: {b.quantity}
+                        <Package size={14} color="#6a6a6a" /> الكمية: {b.quantity}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                   <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>الإجمالي</div>
-                    <strong style={{ fontSize: 20, color: 'var(--gold-deep)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--ab-muted)' }}>الإجمالي</div>
+                    <strong className="tabular-nums" style={{ fontSize: 18 }}>
                       {Number(b.total_amount).toLocaleString()} DA
                     </strong>
                   </div>
 
                   {b.status === 'confirmed' && (
-                    <span className="lw-status-badge lw-status-confirmed">
-                      <CheckCircle2 size={14} /> مؤكد
+                    <span className="nt-pill nt-pill-confirmed">
+                      <CheckCircle2 size={13} /> مؤكد
                     </span>
                   )}
                   {b.status === 'pending' && (
-                    <span className="lw-status-badge lw-status-pending">
-                      <Clock size={14} /> قيد الانتظار
+                    <span className="nt-pill nt-pill-pending">
+                      <Clock size={13} /> قيد الانتظار
                     </span>
                   )}
                   {b.status === 'cancelled' && (
-                    <span className="lw-status-badge lw-status-cancelled">
-                      <XCircle size={14} /> ملغى
+                    <span className="nt-pill nt-pill-cancelled">
+                      <XCircle size={13} /> ملغى
                     </span>
                   )}
                 </div>

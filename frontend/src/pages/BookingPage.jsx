@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,7 +9,7 @@ import {
   User,
   Package,
   AlertCircle,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -19,7 +18,6 @@ import {
   submitBooking,
   resolveImageUrl,
 } from '../utils/api';
-import { GoldMotionButton } from '../components/MotionPrimitives';
 
 export default function BookingPage() {
   const { id } = useParams();
@@ -129,67 +127,59 @@ export default function BookingPage() {
 
   if (loading || authLoading) {
     return (
-      <div className="lw-container" style={{ textAlign: 'center', paddingTop: 150 }}>
-        <p style={{ color: 'var(--gold-deep)', fontWeight: 700 }}>جاري التحضير...</p>
+      <div className="ds-container" style={{ textAlign: 'center', paddingTop: 96 }}>
+        <p style={{ color: 'var(--ab-muted)', fontWeight: 600 }}>جاري التحضير...</p>
       </div>
     );
   }
 
   if (bookingSuccessId) {
     return (
-      <div className="lw-container" style={{ maxWidth: 680 }}>
-        <motion.div
-          className="lw-card"
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          style={{ textAlign: 'center', padding: '52px 32px' }}
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+      <div className="ds-container" style={{ maxWidth: 620 }}>
+        <div className="ds-card" style={{ textAlign: 'center', padding: '48px 28px' }}>
+          <div
             style={{
-              width: 78,
-              height: 78,
+              width: 68,
+              height: 68,
               borderRadius: '50%',
-              background: 'var(--bg-champagne)',
-              border: '2px solid var(--gold)',
+              background: 'var(--ab-success-bg)',
+              color: 'var(--ab-success)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              margin: '0 auto 20px',
-              color: 'var(--gold-deep)',
+              margin: '0 auto 18px',
             }}
           >
-            <CheckCircle2 size={38} />
-          </motion.div>
-          <h2 style={{ fontSize: 30, marginBottom: 10 }}>تم تقديم حجزك بنجاح!</h2>
-          <p style={{ color: 'var(--muted)', marginBottom: 18 }}>
-            سيتواصل معك فريقنا قريباً لتأكيد الحجز والتفاصيل.
+            <CheckCircle2 size={34} />
+          </div>
+          <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 8 }}>تم تقديم حجزك بنجاح!</h2>
+          <p style={{ color: 'var(--ab-muted)', marginBottom: 18 }}>
+            سيتواصل معك فريقنا قريباً لتأكيد الحجز والتنسيق.
           </p>
           <div
+            className="tabular-nums"
             style={{
               display: 'inline-block',
-              padding: '10px 26px',
-              borderRadius: 999,
-              background: 'var(--gold-gradient)',
-              color: '#fff',
+              padding: '8px 22px',
+              borderRadius: 'var(--r-full)',
+              background: 'var(--ab-surface-soft)',
+              border: '1px solid var(--ab-hairline)',
               fontWeight: 800,
-              fontSize: 20,
-              marginBottom: 28,
+              fontSize: 18,
+              marginBottom: 26,
             }}
           >
             #{String(bookingSuccessId).padStart(6, '0')}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <Link to="/my-bookings">
-              <GoldMotionButton variant="gold">عرض حجوزاتي</GoldMotionButton>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <Link to="/my-bookings" className="ds-btn-primary">
+              عرض حجوزاتي
             </Link>
-            <Link to="/products">
-              <GoldMotionButton variant="outline">تصفح المنتجات</GoldMotionButton>
+            <Link to="/products" className="ds-btn-secondary">
+              تصفح المنتجات
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     );
   }
@@ -199,20 +189,19 @@ export default function BookingPage() {
     availInfo && availInfo.total > 0
       ? Math.round((availInfo.available / availInfo.total) * 100)
       : 0;
-  const barColor =
-    availPct <= 0 ? '#dc2626' : availPct <= 30 ? '#d97706' : '#16a34a';
+  const barColor = availPct <= 0 ? '#c13515' : availPct <= 30 ? '#b45309' : '#008a05';
 
   return (
-    <div className="lw-container" style={{ maxWidth: 920 }}>
-      <div style={{ marginBottom: 20 }}>
+    <div className="ds-container">
+      <div style={{ marginBottom: 18 }}>
         <Link
           to={`/product/${id}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            color: 'var(--gold-deep)',
-            fontWeight: 700,
+            color: 'var(--ab-ink)',
+            fontWeight: 600,
             fontSize: 14,
           }}
         >
@@ -221,300 +210,250 @@ export default function BookingPage() {
         </Link>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        style={{ textAlign: 'center', marginBottom: 28 }}
-      >
-        <span className="lw-section-tag">تأكيد الحجز</span>
-        <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', marginBottom: 6 }}>أكمل حجزك الفاخر</h1>
-        <p style={{ color: 'var(--muted)' }}>خطوات بسيطة لتأمين معدات حفلك الاستثنائي</p>
-      </motion.div>
-
-      {/* Progress Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 14,
-          marginBottom: 32,
-          flexWrap: 'wrap',
-        }}
-      >
-        <span className="lw-status-badge lw-status-confirmed">1. اختيار المنتج ✓</span>
-        <span style={{ width: 32, height: 1, background: 'var(--gold)' }} />
-        <span
-          className="lw-status-badge"
-          style={{ background: 'var(--gold-gradient)', color: '#fff' }}
-        >
-          2. بيانات الحجز
-        </span>
-        <span style={{ width: 32, height: 1, background: 'var(--border-gold)' }} />
-        <span className="lw-status-badge" style={{ background: 'var(--bg-champagne)', color: 'var(--muted)' }}>
-          3. التأكيد
-        </span>
-      </div>
+      <h1 style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, marginBottom: 24 }}>
+        تأكيد وطلب الحجز
+      </h1>
 
       {error && (
-        <div className="lw-alert lw-alert-error">
+        <div className="ds-alert ds-alert-error">
           <AlertCircle size={18} />
           <span>{error}</span>
         </div>
       )}
 
-      {product && (
-        <div className="lw-card" style={{ marginBottom: 24, padding: 22 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-            <img
-              src={resolveImageUrl(product.image)}
-              alt={product.name}
-              style={{
-                width: 96,
-                height: 84,
-                borderRadius: 14,
-                objectFit: 'cover',
-                border: '1px solid var(--border-gold)',
-              }}
-              onError={(e) => {
-                e.currentTarget.src = './images/table.jfif';
-              }}
-            />
-            <div style={{ flex: 1 }}>
-              <span style={{ fontSize: 12, color: 'var(--gold-deep)', fontWeight: 700 }}>
-                {product.category}
-              </span>
-              <h3 style={{ fontSize: 20, marginBottom: 4 }}>{product.name}</h3>
-              <div style={{ fontSize: 14, color: 'var(--muted)' }}>
-                المخزون الإجمالي: {product.quantity} •{' '}
-                <strong style={{ color: 'var(--gold-deep)' }}>
-                  {Number(product.price).toLocaleString()} DA / اليوم
-                </strong>
-              </div>
+      <div className="ds-detail-layout">
+        {/* Form Column */}
+        <form className="ds-card" onSubmit={handleSubmit}>
+          <h2 style={{ fontSize: 19, fontWeight: 700, marginBottom: 18 }}>بيانات العميل والموقع</h2>
+
+          <div className="ds-form-grid">
+            <div className="ds-field">
+              <label>
+                <User size={14} /> الاسم الكامل *
+              </label>
+              <input
+                type="text"
+                className="ds-input"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="أدخل اسمك الكامل"
+              />
+            </div>
+            <div className="ds-field">
+              <label>
+                <Phone size={14} /> رقم الهاتف *
+              </label>
+              <input
+                type="tel"
+                className="ds-input"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+213 5XX XXX XXX"
+              />
             </div>
           </div>
-        </div>
-      )}
 
-      <form className="lw-card" onSubmit={handleSubmit}>
-        <h3 style={{ fontSize: 20, marginBottom: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <User size={18} color="#C59B27" />
-          <span>معلومات الاتصال والموقع</span>
-        </h3>
-
-        <div className="lw-form-grid">
-          <div className="lw-field">
+          <div className="ds-field">
             <label>
-              <User size={14} color="#C59B27" /> الاسم الكامل *
+              <MapPin size={14} /> موقع الحفل / العنوان *
             </label>
             <input
               type="text"
-              className="lw-input"
+              className="ds-input"
               required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="أدخل اسمك الكامل"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="أدخل عنوان قاعة الحفل"
             />
           </div>
-          <div className="lw-field">
+
+          <div style={{ height: 1, background: 'var(--ab-hairline-soft)', margin: '20px 0' }} />
+
+          <h2 style={{ fontSize: 19, fontWeight: 700, marginBottom: 18 }}>التواريخ والكمية</h2>
+
+          <div className="ds-field">
             <label>
-              <Phone size={14} color="#C59B27" /> رقم الهاتف *
+              <Calendar size={14} /> تاريخ المناسبة *
             </label>
             <input
-              type="tel"
-              className="lw-input"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+213 5XX XXX XXX"
-            />
-          </div>
-        </div>
-
-        <div className="lw-field">
-          <label>
-            <MapPin size={14} color="#C59B27" /> موقع الحفل / العنوان *
-          </label>
-          <input
-            type="text"
-            className="lw-input"
-            required
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="أدخل عنوان مكان الحفل"
-          />
-        </div>
-
-        <div style={{ height: 1, background: 'var(--border-gold)', margin: '24px 0' }} />
-
-        <h3 style={{ fontSize: 20, marginBottom: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Calendar size={18} color="#C59B27" />
-          <span>تواريخ الحفل والكمية</span>
-        </h3>
-
-        <div className="lw-field">
-          <label>تاريخ المناسبة *</label>
-          <input
-            type="date"
-            className="lw-input"
-            required
-            min={today}
-            value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-          />
-        </div>
-
-        <div className="lw-form-grid">
-          <div className="lw-field">
-            <label>تاريخ البداية (التوصيل) *</label>
-            <input
               type="date"
-              className="lw-input"
+              className="ds-input"
               required
               min={today}
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                if (endDate && endDate < e.target.value) setEndDate(e.target.value);
-              }}
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
             />
           </div>
-          <div className="lw-field">
-            <label>تاريخ النهاية (الاسترداد) *</label>
-            <input
-              type="date"
-              className="lw-input"
-              required
-              min={startDate || today}
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
-          </div>
-        </div>
 
-        <div className="lw-field">
-          <label>
-            <Package size={14} color="#C59B27" /> الكمية المطلوبة
-          </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button
-              type="button"
-              className="lw-btn-outline"
-              style={{ padding: '8px 16px', borderRadius: 10 }}
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            >
-              −
-            </button>
-            <input
-              type="number"
-              className="lw-input"
-              style={{ width: 90, textAlign: 'center', fontWeight: 700 }}
-              min={1}
-              max={maxQty}
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-            />
-            <button
-              type="button"
-              className="lw-btn-outline"
-              style={{ padding: '8px 16px', borderRadius: 10 }}
-              onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-            >
-              +
-            </button>
+          <div className="ds-form-grid">
+            <div className="ds-field">
+              <label>تاريخ البداية (التوصيل) *</label>
+              <input
+                type="date"
+                className="ds-input"
+                required
+                min={today}
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  if (endDate && endDate < e.target.value) setEndDate(e.target.value);
+                }}
+              />
+            </div>
+            <div className="ds-field">
+              <label>تاريخ النهاية (الاسترداد) *</label>
+              <input
+                type="date"
+                className="ds-input"
+                required
+                min={startDate || today}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
           </div>
 
-          {availInfo && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              style={{
-                marginTop: 12,
-                padding: '12px 16px',
-                borderRadius: 12,
-                background: 'var(--bg-champagne)',
-                border: '1px solid var(--border-gold)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 13 }}>
-                <span>الكمية المتاحة في هذه الفترة</span>
-                <strong style={{ color: barColor }}>
-                  {availInfo.available > 0 ? `${availInfo.available} متاح` : 'غير متاح'}
-                </strong>
-              </div>
-              <div style={{ height: 8, borderRadius: 4, background: 'rgba(0,0,0,0.08)', overflow: 'hidden' }}>
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${availPct}%` }}
-                  transition={{ duration: 0.45 }}
-                  style={{ height: '100%', background: barColor, borderRadius: 4 }}
-                />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: 'var(--muted)' }}>
-                <span>محجوز: {availInfo.booked}</span>
-                <span>الإجمالي: {availInfo.total}</span>
-              </div>
-            </motion.div>
-          )}
-        </div>
+          <div className="ds-field">
+            <label>
+              <Package size={14} /> الكمية المطلوبة
+            </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                type="button"
+                className="ds-btn-outline-subtle"
+                style={{ width: 42, height: 42, padding: 0, borderRadius: '50%' }}
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              >
+                −
+              </button>
+              <input
+                type="number"
+                className="ds-input tabular-nums"
+                style={{ width: 88, textAlign: 'center', fontWeight: 700 }}
+                min={1}
+                max={maxQty}
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+              />
+              <button
+                type="button"
+                className="ds-btn-outline-subtle"
+                style={{ width: 42, height: 42, padding: 0, borderRadius: '50%' }}
+                onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+              >
+                +
+              </button>
+            </div>
 
-        <div className="lw-field">
-          <label>ملاحظات إضافية</label>
-          <textarea
-            className="lw-textarea"
-            rows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="أي تفاصيل إضافية تريد إضافتها..."
-          />
-        </div>
+            {availInfo && (
+              <div
+                style={{
+                  marginTop: 12,
+                  padding: '12px 14px',
+                  borderRadius: 'var(--r-sm)',
+                  background: 'var(--ab-surface-soft)',
+                  border: '1px solid var(--ab-hairline-soft)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13 }}>
+                  <span>الكمية المتاحة في هذه الفترة</span>
+                  <strong style={{ color: barColor }}>
+                    {availInfo.available > 0 ? `${availInfo.available} متاح` : 'غير متاح'}
+                  </strong>
+                </div>
+                <div style={{ height: 6, borderRadius: 4, background: '#e5e7eb', overflow: 'hidden' }}>
+                  <div style={{ width: `${availPct}%`, height: '100%', background: barColor }} />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: 'var(--ab-muted)' }}>
+                  <span>محجوز: {availInfo.booked}</span>
+                  <span>الإجمالي: {availInfo.total}</span>
+                </div>
+              </div>
+            )}
+          </div>
 
-        {product && (
-          <div
-            style={{
-              background: 'var(--bg-champagne)',
-              border: '1px solid var(--border-gold)',
-              borderRadius: 16,
-              padding: 20,
-              marginBottom: 20,
-            }}
+          <div className="ds-field">
+            <label>ملاحظات إضافية</label>
+            <textarea
+              className="ds-textarea"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="أي تفاصيل إضافية تريد إضافتها..."
+            />
+          </div>
+
+          <div className="ds-alert ds-alert-info">
+            <ShieldCheck size={17} />
+            <span>سيتم التواصل معك لتأكيد الحجز والدفع.</span>
+          </div>
+
+          <button
+            type="submit"
+            className="ds-btn-primary"
+            style={{ width: '100%' }}
+            disabled={submitting}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
-              <span style={{ color: 'var(--muted)' }}>سعر الوحدة</span>
-              <strong>{Number(product.price).toLocaleString()} DA / يوم</strong>
+            {submitting ? 'جاري إرسال الطلب...' : 'تأكيد الحجز الآن'}
+          </button>
+        </form>
+
+        {/* Sticky Price Summary Column */}
+        {product && (
+          <aside className="ds-reservation-card">
+            <div style={{ display: 'flex', gap: 14, paddingBottom: 18, borderBottom: '1px solid var(--ab-hairline-soft)' }}>
+              <img
+                src={resolveImageUrl(product.image)}
+                alt={product.name}
+                style={{
+                  width: 88,
+                  height: 80,
+                  borderRadius: 10,
+                  objectFit: 'cover',
+                  flexShrink: 0,
+                }}
+                onError={(e) => {
+                  e.currentTarget.src = './images/table.jfif';
+                }}
+              />
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--ab-muted)' }}>{product.category}</div>
+                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{product.name}</h3>
+                <div className="tabular-nums" style={{ fontSize: 13.5, color: 'var(--ab-body)' }}>
+                  {Number(product.price).toLocaleString()} DA / يوم
+                </div>
+              </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
-              <span style={{ color: 'var(--muted)' }}>عدد الأيام</span>
-              <strong>{daysCount > 0 ? `${daysCount} يوم` : '—'}</strong>
+
+            <div style={{ paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h4 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>تفاصيل السعر</h4>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                <span style={{ color: 'var(--ab-muted)' }}>سعر الوحدة</span>
+                <span className="tabular-nums">{Number(product.price).toLocaleString()} DA</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                <span style={{ color: 'var(--ab-muted)' }}>عدد الأيام</span>
+                <span className="tabular-nums">{daysCount > 0 ? `${daysCount} يوم` : '—'}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                <span style={{ color: 'var(--ab-muted)' }}>الكمية</span>
+                <span className="tabular-nums">{quantity}</span>
+              </div>
+
+              <div style={{ height: 1, background: 'var(--ab-hairline-soft)', margin: '6px 0' }} />
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 17, fontWeight: 800 }}>
+                <span>الإجمالي التقديري</span>
+                <span className="tabular-nums">
+                  {daysCount > 0 ? `${totalAmount.toLocaleString()} DA` : '—'}
+                </span>
+              </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 14 }}>
-              <span style={{ color: 'var(--muted)' }}>الكمية</span>
-              <strong>{quantity}</strong>
-            </div>
-            <div style={{ height: 1, background: 'var(--border-gold)', marginBottom: 12 }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: 16 }}>الإجمالي التقديري</span>
-              <strong style={{ fontSize: 22, color: 'var(--gold-deep)' }}>
-                {daysCount > 0 ? `${totalAmount.toLocaleString()} DA` : '—'}
-              </strong>
-            </div>
-          </div>
+          </aside>
         )}
-
-        <div className="lw-alert" style={{ background: 'var(--bg-ivory)', border: '1px solid var(--border-gold)', color: 'var(--ink-soft)' }}>
-          <Sparkles size={16} color="#C59B27" />
-          <span>سيتم التواصل معك لتأكيد الحجز والدفع.</span>
-        </div>
-
-        <GoldMotionButton
-          type="submit"
-          variant="gold"
-          disabled={submitting}
-          style={{ width: '100%', padding: '15px', fontSize: 16 }}
-        >
-          {submitting ? 'جاري إرسال الحجز...' : '✦ تأكيد الحجز الآن'}
-        </GoldMotionButton>
-      </form>
+      </div>
     </div>
   );
 }

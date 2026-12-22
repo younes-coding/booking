@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resolveImageUrl, secureFetch } from '../utils/api';
-import { GoldMotionButton } from '../components/MotionPrimitives';
 
 const EMPTY_FORM = {
   id: null,
@@ -43,6 +42,7 @@ export default function AdminDashboardPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
+  const [productSearch, setProductSearch] = useState('');
   const [bookingSearch, setBookingSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -158,6 +158,16 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q)
+    );
+  }, [products, productSearch]);
+
   const filteredBookings = useMemo(() => {
     const q = bookingSearch.trim().toLowerCase();
     return bookings.filter((b) => {
@@ -171,45 +181,79 @@ export default function AdminDashboardPage() {
     });
   }, [bookings, bookingSearch, statusFilter]);
 
+  const totalRevenue = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === 'confirmed')
+        .reduce((sum, b) => sum + Number(b.total_amount || 0), 0),
+    [bookings]
+  );
+
   if (authLoading || loading) {
     return (
-      <div className="lw-container" style={{ textAlign: 'center', paddingTop: 150 }}>
-        جاري تحميل لوحة التحكم...
+      <div className="ds-container" style={{ textAlign: 'center', paddingTop: 96 }}>
+        <p style={{ color: 'var(--vc-mute)', fontWeight: 600 }}>جاري تحميل لوحة الإدارة...</p>
       </div>
     );
   }
 
   return (
-    <div className="lw-admin-shell">
-      <aside className="lw-admin-sidebar">
-        <div
-          className="lw-admin-sidebar-head"
-          style={{ padding: '6px 12px 16px', borderBottom: '1px solid var(--border-gold)', marginBottom: 8 }}
-        >
-          <h3 style={{ fontSize: 18, color: 'var(--ink)' }}>لوحة المدير</h3>
-          <p style={{ fontSize: 12, color: 'var(--gold-deep)' }}>Luxury Wedding Admin</p>
-        </div>
+    <div className="vc-admin-shell">
+      {/* Vercel Workspace Sidebar */}
+      <aside className="vc-sidebar">
+        <div className="vc-sidebar-label">إدارة المنصّة</div>
 
         <button
           type="button"
           onClick={() => setTab('products')}
-          className={`lw-admin-nav-btn ${tab === 'products' ? 'active' : ''}`}
+          className={`vc-nav-item ${tab === 'products' ? 'active' : ''}`}
         >
-          <Package size={18} />
-          <span>المنتجات ({products.length})</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <Package size={17} />
+            <span>المنتجات</span>
+          </span>
+          <span className="vc-nav-count tabular-nums">{products.length}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setTab('bookings')}
-          className={`lw-admin-nav-btn ${tab === 'bookings' ? 'active' : ''}`}
+          className={`vc-nav-item ${tab === 'bookings' ? 'active' : ''}`}
         >
-          <CalendarDays size={18} />
-          <span>الحجوزات ({stats.total})</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <CalendarDays size={17} />
+            <span>الحجوزات</span>
+          </span>
+          <span className="vc-nav-count tabular-nums">{stats.total}</span>
         </button>
       </aside>
 
-      <main className="lw-admin-main">
+      {/* Main Content */}
+      <main className="vc-main">
+        {/* Summary KPI Strip */}
+        <div className="vc-kpi-grid">
+          <div className="vc-kpi-card">
+            <div className="vc-kpi-label">إجمالي المنتجات</div>
+            <div className="vc-kpi-value">{products.length}</div>
+          </div>
+          <div className="vc-kpi-card">
+            <div className="vc-kpi-label">الحجوزات المؤكدة</div>
+            <div className="vc-kpi-value" style={{ color: 'var(--vc-mint-ink)' }}>
+              {stats.confirmed}
+            </div>
+          </div>
+          <div className="vc-kpi-card">
+            <div className="vc-kpi-label">قيد الانتظار</div>
+            <div className="vc-kpi-value" style={{ color: 'var(--vc-yellow-ink)' }}>
+              {stats.pending}
+            </div>
+          </div>
+          <div className="vc-kpi-card">
+            <div className="vc-kpi-label">إيرادات المؤكدة</div>
+            <div className="vc-kpi-value">{totalRevenue.toLocaleString()} DA</div>
+          </div>
+        </div>
+
         {tab === 'products' ? (
           <div>
             <div
@@ -218,34 +262,62 @@ export default function AdminDashboardPage() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
-                gap: 14,
-                marginBottom: 24,
+                gap: 12,
+                marginBottom: 18,
               }}
             >
               <div>
-                <h1 style={{ fontSize: 28 }}>إدارة المنتجات</h1>
-                <p style={{ color: 'var(--muted)', fontSize: 14 }}>إضافة وتعديل وحذف معدات الزفاف</p>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--vc-ink)' }}>
+                  إدارة المنتجات
+                </h1>
+                <p style={{ fontSize: 13.5, color: 'var(--vc-mute)' }}>
+                  إضافة وتعديل وحذف تجهيزات الزفاف في المخزون
+                </p>
               </div>
-              <GoldMotionButton variant="gold" onClick={openAddModal}>
-                <Plus size={18} />
-                <span>إضافة منتج</span>
-              </GoldMotionButton>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', minWidth: 220 }}>
+                  <Search
+                    size={15}
+                    color="#666666"
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="ds-input"
+                    style={{ minHeight: 38, padding: '6px 34px 6px 12px', fontSize: 13.5 }}
+                    placeholder="بحث عن منتج..."
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                  />
+                </div>
+                <button type="button" className="vc-btn-primary" onClick={openAddModal}>
+                  <Plus size={16} />
+                  <span>إضافة منتج</span>
+                </button>
+              </div>
             </div>
 
-            <div className="lw-table-wrap">
-              <table className="lw-table">
+            <div className="vc-table-card">
+              <table className="vc-table">
                 <thead>
                   <tr>
                     <th>المنتج</th>
                     <th>الفئة</th>
                     <th>السعر</th>
                     <th>المخزون</th>
-                    <th>مميز</th>
+                    <th>الحالة</th>
                     <th>الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((p) => (
+                  {filteredProducts.map((p) => (
                     <tr key={p.id}>
                       <td data-label="المنتج">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -253,11 +325,11 @@ export default function AdminDashboardPage() {
                             src={resolveImageUrl(p.image)}
                             alt={p.name}
                             style={{
-                              width: 48,
-                              height: 48,
-                              borderRadius: 10,
+                              width: 44,
+                              height: 44,
+                              borderRadius: 8,
                               objectFit: 'cover',
-                              border: '1px solid var(--border-gold)',
+                              border: '1px solid var(--vc-hairline)',
                             }}
                             onError={(e) => {
                               e.currentTarget.src = './images/table.jfif';
@@ -266,46 +338,46 @@ export default function AdminDashboardPage() {
                           <strong>{p.name}</strong>
                         </div>
                       </td>
-                      <td data-label="الفئة">{p.category}</td>
-                      <td data-label="السعر">
-                        <strong style={{ color: 'var(--gold-deep)' }}>
-                          {Number(p.price).toLocaleString()} DA
-                        </strong>
+                      <td data-label="الفئة">
+                        <span className="nt-pill nt-pill-neutral">{p.category}</span>
                       </td>
-                      <td data-label="المخزون">{p.quantity}</td>
-                      <td data-label="مميز">
+                      <td data-label="السعر" className="tabular-nums">
+                        <strong>{Number(p.price).toLocaleString()} DA</strong>
+                      </td>
+                      <td data-label="المخزون" className="tabular-nums">{p.quantity}</td>
+                      <td data-label="الحالة">
                         {p.featured === 1 ? (
-                          <span className="lw-status-badge lw-status-confirmed">
-                            <Star size={12} fill="currentColor" /> مميز
+                          <span className="nt-pill nt-pill-confirmed">
+                            <Star size={11} fill="currentColor" /> مميز
                           </span>
                         ) : (
-                          <span style={{ color: 'var(--muted)', fontSize: 13 }}>عادي</span>
+                          <span className="nt-pill nt-pill-neutral">عادي</span>
                         )}
                       </td>
                       <td data-label="الإجراءات">
-                        <div style={{ display: 'flex', gap: 8 }}>
+                        <div style={{ display: 'flex', gap: 6 }}>
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="lw-btn-outline"
-                            style={{ padding: '6px 12px', borderRadius: 8 }}
+                            className="ds-btn-outline-subtle"
+                            style={{ height: 34, padding: '0 10px' }}
                             title="تعديل"
                           >
-                            <Pencil size={15} />
+                            <Pencil size={14} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteProduct(p)}
-                            className="lw-btn-outline"
+                            className="ds-btn-outline-subtle"
                             style={{
-                              padding: '6px 12px',
-                              borderRadius: 8,
-                              borderColor: 'rgba(185,28,28,0.4)',
-                              color: '#b91c1c',
+                              height: 34,
+                              padding: '0 10px',
+                              color: 'var(--vc-rose-ink)',
+                              borderColor: 'rgba(159, 18, 57, 0.25)',
                             }}
                             title="حذف"
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </td>
@@ -317,61 +389,63 @@ export default function AdminDashboardPage() {
           </div>
         ) : (
           <div>
-            <h1 style={{ fontSize: 28, marginBottom: 6 }}>إدارة الحجوزات</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 22 }}>
-              متابعة وتحديث حالات حجوزات العملاء
-            </p>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 12,
+                marginBottom: 18,
+              }}
+            >
+              <div>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--vc-ink)' }}>
+                  إدارة الحجوزات
+                </h1>
+                <p style={{ fontSize: 13.5, color: 'var(--vc-mute)' }}>
+                  مراجعة طلبات الزبائن وتحديث حالات التأكيد
+                </p>
+              </div>
 
-            <div className="lw-stats-grid" style={{ marginBottom: 24 }}>
-              <div className="lw-stat-box">
-                <div className="lw-stat-value">{stats.total}</div>
-                <div className="lw-stat-label">إجمالي الحجوزات</div>
-              </div>
-              <div className="lw-stat-box">
-                <div className="lw-stat-value" style={{ WebkitTextFillColor: '#15803d' }}>
-                  {stats.confirmed}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', minWidth: 220 }}>
+                  <Search
+                    size={15}
+                    color="#666666"
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="ds-input"
+                    style={{ minHeight: 38, padding: '6px 34px 6px 12px', fontSize: 13.5 }}
+                    placeholder="ابحث بالاسم، الهاتف، المنتج..."
+                    value={bookingSearch}
+                    onChange={(e) => setBookingSearch(e.target.value)}
+                  />
                 </div>
-                <div className="lw-stat-label">المؤكدة</div>
-              </div>
-              <div className="lw-stat-box">
-                <div className="lw-stat-value" style={{ WebkitTextFillColor: '#b45309' }}>
-                  {stats.pending}
-                </div>
-                <div className="lw-stat-label">قيد الانتظار</div>
-              </div>
-              <div className="lw-stat-box">
-                <div className="lw-stat-value" style={{ WebkitTextFillColor: '#b91c1c' }}>
-                  {stats.cancelled}
-                </div>
-                <div className="lw-stat-label">الملغاة</div>
+                <select
+                  className="ds-select"
+                  style={{ minHeight: 38, width: 150, padding: '6px 12px', fontSize: 13.5 }}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="all">كل الحالات</option>
+                  <option value="confirmed">مؤكد</option>
+                  <option value="pending">قيد الانتظار</option>
+                  <option value="cancelled">ملغى</option>
+                </select>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
-              <div className="lw-search-box" style={{ flex: 1, minWidth: 220 }}>
-                <Search size={16} className="lw-search-icon" />
-                <input
-                  type="text"
-                  placeholder="ابحث باسم العميل، الهاتف أو المنتج..."
-                  value={bookingSearch}
-                  onChange={(e) => setBookingSearch(e.target.value)}
-                />
-              </div>
-              <select
-                className="lw-select"
-                style={{ width: 180 }}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="all">كل الحالات</option>
-                <option value="confirmed">مؤكد</option>
-                <option value="pending">قيد الانتظار</option>
-                <option value="cancelled">ملغى</option>
-              </select>
-            </div>
-
-            <div className="lw-table-wrap">
-              <table className="lw-table">
+            <div className="vc-table-card">
+              <table className="vc-table">
                 <thead>
                   <tr>
                     <th>#</th>
@@ -388,28 +462,26 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {filteredBookings.map((b) => (
                     <tr key={b.id}>
-                      <td data-label="الرقم">#{b.id}</td>
+                      <td data-label="الرقم" className="tabular-nums">#{b.id}</td>
                       <td data-label="العميل"><strong>{b.customer_name}</strong></td>
                       <td data-label="المنتج">{b.product_name || '—'}</td>
-                      <td data-label="الهاتف" dir="ltr">{b.phone}</td>
-                      <td data-label="الفترة" style={{ fontSize: 12.5 }}>
+                      <td data-label="الهاتف" dir="ltr" className="tabular-nums">{b.phone}</td>
+                      <td data-label="الفترة" className="tabular-nums" style={{ fontSize: 12.5 }}>
                         {b.start_date} ← {b.end_date}
                       </td>
-                      <td data-label="الكمية">{b.quantity}</td>
-                      <td data-label="المبلغ">
-                        <strong style={{ color: 'var(--gold-deep)' }}>
-                          {Number(b.total_amount).toLocaleString()} DA
-                        </strong>
+                      <td data-label="الكمية" className="tabular-nums">{b.quantity}</td>
+                      <td data-label="المبلغ" className="tabular-nums">
+                        <strong>{Number(b.total_amount).toLocaleString()} DA</strong>
                       </td>
                       <td data-label="الحالة">
                         {b.status === 'confirmed' && (
-                          <span className="lw-status-badge lw-status-confirmed">مؤكد</span>
+                          <span className="nt-pill nt-pill-confirmed">مؤكد</span>
                         )}
                         {b.status === 'pending' && (
-                          <span className="lw-status-badge lw-status-pending">انتظار</span>
+                          <span className="nt-pill nt-pill-pending">انتظار</span>
                         )}
                         {b.status === 'cancelled' && (
-                          <span className="lw-status-badge lw-status-cancelled">ملغى</span>
+                          <span className="nt-pill nt-pill-cancelled">ملغى</span>
                         )}
                       </td>
                       <td data-label="الإجراءات">
@@ -417,8 +489,8 @@ export default function AdminDashboardPage() {
                           {b.status !== 'confirmed' && (
                             <button
                               type="button"
-                              className="lw-btn-outline"
-                              style={{ padding: '5px 10px', fontSize: 12, color: '#15803d', borderColor: '#15803d' }}
+                              className="ds-btn-outline-subtle"
+                              style={{ height: 30, padding: '0 10px', fontSize: 12, color: 'var(--vc-mint-ink)' }}
                               onClick={() => handleBookingStatus(b.id, 'confirmed')}
                             >
                               تأكيد
@@ -427,8 +499,8 @@ export default function AdminDashboardPage() {
                           {b.status !== 'cancelled' && (
                             <button
                               type="button"
-                              className="lw-btn-outline"
-                              style={{ padding: '5px 10px', fontSize: 12, color: '#b91c1c', borderColor: '#b91c1c' }}
+                              className="ds-btn-outline-subtle"
+                              style={{ height: 30, padding: '0 10px', fontSize: 12, color: 'var(--vc-rose-ink)' }}
                               onClick={() => handleBookingStatus(b.id, 'cancelled')}
                             >
                               إلغاء
@@ -437,8 +509,8 @@ export default function AdminDashboardPage() {
                           {b.status !== 'pending' && (
                             <button
                               type="button"
-                              className="lw-btn-outline"
-                              style={{ padding: '5px 10px', fontSize: 12 }}
+                              className="ds-btn-outline-subtle"
+                              style={{ height: 30, padding: '0 10px', fontSize: 12 }}
                               onClick={() => handleBookingStatus(b.id, 'pending')}
                             >
                               انتظار
@@ -455,11 +527,11 @@ export default function AdminDashboardPage() {
         )}
       </main>
 
-      {/* Product Modal */}
+      {/* Product Add/Edit Modal */}
       <AnimatePresence>
         {modalOpen && (
           <motion.div
-            className="lw-modal-backdrop"
+            className="ds-modal-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -468,38 +540,49 @@ export default function AdminDashboardPage() {
             }}
           >
             <motion.div
-              className="lw-modal"
-              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              className="ds-modal"
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                <h2 style={{ fontSize: 22 }}>{form.id ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h2>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 18,
+                  paddingBottom: 12,
+                  borderBottom: '1px solid var(--vc-hairline)',
+                }}
+              >
+                <h2 style={{ fontSize: 18, fontWeight: 700 }}>
+                  {form.id ? 'تعديل المنتج' : 'إضافة منتج جديد'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--vc-mute)' }}
                 >
-                  <X size={22} />
+                  <X size={20} />
                 </button>
               </div>
 
               <form onSubmit={handleSaveProduct}>
-                <div className="lw-form-grid">
-                  <div className="lw-field">
+                <div className="ds-form-grid">
+                  <div className="ds-field">
                     <label>اسم المنتج *</label>
                     <input
                       type="text"
-                      className="lw-input"
+                      className="ds-input"
                       required
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
                   </div>
-                  <div className="lw-field">
+                  <div className="ds-field">
                     <label>الفئة *</label>
                     <select
-                      className="lw-select"
+                      className="ds-select"
                       required
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -515,12 +598,12 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="lw-form-grid">
-                  <div className="lw-field">
+                <div className="ds-form-grid">
+                  <div className="ds-field">
                     <label>السعر / اليوم (DA) *</label>
                     <input
                       type="number"
-                      className="lw-input"
+                      className="ds-input"
                       required
                       min="0"
                       step="0.01"
@@ -528,11 +611,11 @@ export default function AdminDashboardPage() {
                       onChange={(e) => setForm({ ...form, price: e.target.value })}
                     />
                   </div>
-                  <div className="lw-field">
+                  <div className="ds-field">
                     <label>المخزون الكلي *</label>
                     <input
                       type="number"
-                      className="lw-input"
+                      className="ds-input"
                       required
                       min="0"
                       value={form.stock}
@@ -541,35 +624,35 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="lw-field">
+                <div className="ds-field">
                   <label style={{ flexDirection: 'row', gap: 8, cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={form.featured}
                       onChange={(e) => setForm({ ...form, featured: e.target.checked })}
                     />
-                    <span>عرض في المنتجات المميزة ⭐</span>
+                    <span>عرض في المنتجات المميزة</span>
                   </label>
                 </div>
 
-                <div className="lw-field">
+                <div className="ds-field">
                   <label>الوصف</label>
                   <textarea
-                    className="lw-textarea"
+                    className="ds-textarea"
                     rows={3}
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                   />
                 </div>
 
-                <div className="lw-field">
+                <div className="ds-field">
                   <label>المميزات</label>
-                  <div className="lw-form-grid">
+                  <div className="ds-form-grid">
                     {form.features.map((feat, idx) => (
                       <input
                         key={idx}
                         type="text"
-                        className="lw-input"
+                        className="ds-input"
                         placeholder={`ميزة ${idx + 1}`}
                         value={feat}
                         onChange={(e) => {
@@ -582,27 +665,27 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="lw-field">
+                <div className="ds-field">
                   <label>صورة المنتج</label>
                   <input
                     type="file"
                     accept="image/*"
-                    className="lw-input"
+                    className="ds-input"
                     onChange={(e) => setForm({ ...form, imageFile: e.target.files?.[0] || null })}
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 18 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
                   <button
                     type="button"
-                    className="lw-btn-outline"
+                    className="ds-btn-outline-subtle"
                     onClick={() => setModalOpen(false)}
                   >
                     إلغاء
                   </button>
-                  <GoldMotionButton type="submit" variant="gold" disabled={saving}>
+                  <button type="submit" className="vc-btn-primary" disabled={saving}>
                     {saving ? 'جاري الحفظ...' : form.id ? 'حفظ التعديلات' : 'إضافة المنتج'}
-                  </GoldMotionButton>
+                  </button>
                 </div>
               </form>
             </motion.div>
@@ -613,12 +696,12 @@ export default function AdminDashboardPage() {
       <AnimatePresence>
         {toast && (
           <motion.div
-            className="lw-toast"
-            initial={{ opacity: 0, y: 20 }}
+            className="ds-toast"
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
+            exit={{ opacity: 0, y: 16 }}
           >
-            <Check size={18} color="#C59B27" />
+            <Check size={16} />
             <span>{toast}</span>
           </motion.div>
         )}

@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import AmbientBackground from './components/AmbientBackground';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppFloat from './components/WhatsAppFloat';
@@ -27,10 +26,10 @@ function ScrollToTop() {
 function PageWrapper({ children }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -39,8 +38,8 @@ function PageWrapper({ children }) {
 
 function RouteFallback() {
   return (
-    <div className="lw-container" style={{ textAlign: 'center', paddingTop: 140, minHeight: '60vh' }}>
-      <p style={{ color: 'var(--gold-deep)', fontWeight: 700 }}>جاري التحميل...</p>
+    <div className="ds-container" style={{ textAlign: 'center', paddingTop: 100, minHeight: '60vh' }}>
+      <p style={{ color: 'var(--ab-muted)', fontWeight: 600 }}>جاري التحميل...</p>
     </div>
   );
 }
@@ -56,7 +55,6 @@ function AppLayout() {
 
   return (
     <>
-      <AmbientBackground />
       <ScrollToTop />
       <Navbar />
 

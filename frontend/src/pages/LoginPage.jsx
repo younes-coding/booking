@@ -1,20 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Mail,
-  Lock,
-  User,
-  Phone,
-  Eye,
-  EyeOff,
-  Heart,
-  Calendar,
-  ShieldCheck,
-  AlertCircle,
-} from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Heart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { GoldMotionButton } from '../components/MotionPrimitives';
 
 export default function LoginPage() {
   const { isLoggedIn, isAdmin, login, register } = useAuth();
@@ -41,10 +28,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (isLoggedIn) {
-      if (redirect) {
-        navigate(redirect);
+      if (isAdmin) {
+        navigate('/admin');
       } else {
-        navigate(isAdmin ? '/admin' : '/');
+        navigate(redirect || '/');
       }
     }
   }, [isLoggedIn, isAdmin, redirect, navigate]);
@@ -55,10 +42,10 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const loggedUser = await login(loginEmail, loginPass);
-      if (redirect) {
-        navigate(redirect);
+      if (loggedUser.role === 'admin') {
+        navigate('/admin');
       } else {
-        navigate(loggedUser.role === 'admin' ? '/admin' : '/');
+        navigate(redirect || '/');
       }
     } catch (err) {
       setError(err.message);
@@ -82,310 +69,226 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="lw-auth-page">
-      <motion.div
-        className="lw-auth-shell"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55 }}
-      >
-        {/* Architectural Ivory & Gold Side Panel */}
-        <div className="lw-auth-panel">
-          <motion.div
-            style={{
-              width: 58,
-              height: 58,
-              borderRadius: 18,
-              background: 'var(--gold-gradient)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              boxShadow: 'var(--shadow-gold)',
-              marginBottom: 22,
-            }}
-            animate={{ rotate: [0, 4, -4, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <Heart size={26} fill="#fff" />
-          </motion.div>
-
-          <h2 style={{ fontSize: 34, lineHeight: 1.15, marginBottom: 14, color: 'var(--ink)' }}>
-            Luxury
-            <br />
-            <span style={{ color: 'var(--gold-deep)' }}>Wedding</span>
-          </h2>
-
-          <div style={{ width: 54, height: 2, background: 'var(--gold-gradient)', marginBottom: 16 }} />
-
-          <p style={{ color: 'var(--ink-soft)', fontSize: 15, lineHeight: 1.8, marginBottom: 26 }}>
-            انضم إلينا واجعل زفافك تجربة استثنائية لا تُنسى مع أفخم معدات وتجهيزات الأفراح.
-          </p>
-
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <li style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600 }}>
-              <Heart size={16} color="#967113" />
-              <span>احجز معدات زفافك بسهولة فائقة</span>
-            </li>
-            <li style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600 }}>
-              <Calendar size={16} color="#967113" />
-              <span>تتبع حجوزاتك في الوقت الفعلي</span>
-            </li>
-            <li style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600 }}>
-              <ShieldCheck size={16} color="#967113" />
-              <span>بيانات آمنة ومحمية بالكامل</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Form Side */}
-        <div className="lw-auth-form-side">
-          <div style={{ marginBottom: 22 }}>
-            <h2 style={{ fontSize: 26, marginBottom: 6 }}>
-              {mode === 'login' ? 'مرحباً بعودتك' : 'إنشاء حساب جديد'}
-            </h2>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>
-              {mode === 'login'
-                ? 'سجّل دخولك للوصول إلى حجوزاتك'
-                : 'انضم إلينا وابدأ تخطيط زفافك المثالي'}
-            </p>
-          </div>
-
+    <div className="ds-auth-wrap">
+      <div className="ds-auth-card">
+        <div style={{ textAlign: 'center', marginBottom: 22 }}>
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 8,
-              padding: 5,
-              borderRadius: 14,
-              background: 'var(--bg-champagne)',
-              border: '1px solid var(--border-gold)',
-              marginBottom: 22,
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              background: 'var(--ab-primary)',
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 12,
             }}
           >
-            {[
-              { key: 'login', label: 'تسجيل الدخول' },
-              { key: 'register', label: 'إنشاء حساب' },
-            ].map((tab) => {
-              const active = mode === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => {
-                    setMode(tab.key);
-                    setError('');
-                  }}
-                  style={{
-                    position: 'relative',
-                    border: 'none',
-                    background: 'transparent',
-                    padding: '10px 14px',
-                    borderRadius: 10,
-                    fontWeight: 700,
-                    fontSize: 14,
-                    cursor: 'pointer',
-                    color: active ? 'var(--ink)' : 'var(--ink-soft)',
-                    zIndex: 1,
-                  }}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="authTabIndicator"
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        borderRadius: 10,
-                        background: 'var(--gold-gradient)',
-                        boxShadow: 'var(--shadow-gold)',
-                        zIndex: -1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                    />
-                  )}
-                  {tab.label}
-                </button>
-              );
-            })}
+            <Heart size={20} fill="currentColor" />
           </div>
-
-          {error && (
-            <div className="lw-alert lw-alert-error">
-              <AlertCircle size={18} />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <AnimatePresence mode="wait">
-            {mode === 'login' ? (
-              <motion.form
-                key="login"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.25 }}
-                onSubmit={handleLogin}
-              >
-                <div className="lw-field">
-                  <label>
-                    <Mail size={14} color="#C59B27" /> البريد الإلكتروني *
-                  </label>
-                  <input
-                    type="email"
-                    className="lw-input"
-                    required
-                    placeholder="example@email.com"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                  />
-                </div>
-
-                <div className="lw-field">
-                  <label>
-                    <Lock size={14} color="#C59B27" /> كلمة المرور *
-                  </label>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      className="lw-input"
-                      required
-                      placeholder="••••••••"
-                      value={loginPass}
-                      onChange={(e) => setLoginPass(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass((v) => !v)}
-                      style={{
-                        position: 'absolute',
-                        left: 12,
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: 'var(--muted)',
-                      }}
-                    >
-                      {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </div>
-                </div>
-
-                <GoldMotionButton
-                  type="submit"
-                  variant="gold"
-                  disabled={submitting}
-                  style={{ width: '100%', padding: 14, fontSize: 15, marginTop: 6 }}
-                >
-                  {submitting ? 'جاري الدخول...' : 'تسجيل الدخول'}
-                </GoldMotionButton>
-              </motion.form>
-            ) : (
-              <motion.form
-                key="register"
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 16 }}
-                transition={{ duration: 0.25 }}
-                onSubmit={handleRegister}
-              >
-                <div className="lw-form-grid">
-                  <div className="lw-field">
-                    <label>
-                      <User size={14} color="#C59B27" /> الاسم الأول *
-                    </label>
-                    <input
-                      type="text"
-                      className="lw-input"
-                      required
-                      placeholder="محمد"
-                      value={regForm.first_name}
-                      onChange={(e) => setRegForm({ ...regForm, first_name: e.target.value })}
-                    />
-                  </div>
-                  <div className="lw-field">
-                    <label>
-                      <User size={14} color="#C59B27" /> اسم العائلة *
-                    </label>
-                    <input
-                      type="text"
-                      className="lw-input"
-                      required
-                      placeholder="أحمد"
-                      value={regForm.last_name}
-                      onChange={(e) => setRegForm({ ...regForm, last_name: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="lw-field">
-                  <label>
-                    <Mail size={14} color="#C59B27" /> البريد الإلكتروني *
-                  </label>
-                  <input
-                    type="email"
-                    className="lw-input"
-                    required
-                    placeholder="example@email.com"
-                    value={regForm.email}
-                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                  />
-                </div>
-
-                <div className="lw-field">
-                  <label>
-                    <Phone size={14} color="#C59B27" /> رقم الهاتف
-                  </label>
-                  <input
-                    type="tel"
-                    className="lw-input"
-                    placeholder="+213 555 000-000"
-                    value={regForm.phone}
-                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                  />
-                </div>
-
-                <div className="lw-form-grid">
-                  <div className="lw-field">
-                    <label>كلمة المرور *</label>
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      className="lw-input"
-                      required
-                      placeholder="8 أحرف على الأقل"
-                      value={regForm.password}
-                      onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-                    />
-                  </div>
-                  <div className="lw-field">
-                    <label>تأكيد كلمة المرور *</label>
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      className="lw-input"
-                      required
-                      placeholder="أعد الكتابة"
-                      value={regForm.password_confirm}
-                      onChange={(e) =>
-                        setRegForm({ ...regForm, password_confirm: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                <GoldMotionButton
-                  type="submit"
-                  variant="gold"
-                  disabled={submitting}
-                  style={{ width: '100%', padding: 14, fontSize: 15, marginTop: 6 }}
-                >
-                  {submitting ? 'جاري الإنشاء...' : 'إنشاء الحساب'}
-                </GoldMotionButton>
-              </motion.form>
-            )}
-          </AnimatePresence>
+          <h1 style={{ fontSize: 23, fontWeight: 700, marginBottom: 4 }}>
+            {mode === 'login' ? 'مرحباً بك في Luxury Wedding' : 'إنشاء حساب جديد'}
+          </h1>
+          <p style={{ fontSize: 14, color: 'var(--ab-muted)' }}>
+            {mode === 'login'
+              ? 'سجّل دخولك لإتمام حجوزاتك ومتابعتها'
+              : 'أنشئ حسابك في ثوانٍ وابدأ التخطيط لحفلك'}
+          </p>
         </div>
-      </motion.div>
+
+        {/* Segmented Tabs */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 6,
+            padding: 4,
+            borderRadius: 'var(--r-sm)',
+            background: 'var(--ab-surface-soft)',
+            border: '1px solid var(--ab-hairline-soft)',
+            marginBottom: 22,
+          }}
+        >
+          {[
+            { key: 'login', label: 'تسجيل الدخول' },
+            { key: 'register', label: 'حساب جديد' },
+          ].map((tab) => {
+            const active = mode === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setMode(tab.key);
+                  setError('');
+                }}
+                style={{
+                  border: 'none',
+                  borderRadius: 6,
+                  padding: '9px 12px',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: active ? '#fff' : 'transparent',
+                  color: active ? 'var(--ab-ink)' : 'var(--ab-muted)',
+                  boxShadow: active ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {error && (
+          <div className="ds-alert ds-alert-error">
+            <AlertCircle size={17} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {mode === 'login' ? (
+          <form onSubmit={handleLogin}>
+            <div className="ds-field">
+              <label>البريد الإلكتروني *</label>
+              <input
+                type="email"
+                className="ds-input"
+                required
+                placeholder="example@email.com"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="ds-field">
+              <label>كلمة المرور *</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  className="ds-input"
+                  required
+                  placeholder="••••••••"
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  style={{
+                    position: 'absolute',
+                    left: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--ab-muted)',
+                  }}
+                >
+                  {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="ds-btn-primary"
+              style={{ width: '100%', marginTop: 6 }}
+              disabled={submitting}
+            >
+              {submitting ? 'جاري الدخول...' : 'متابعة'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleRegister}>
+            <div className="ds-form-grid">
+              <div className="ds-field">
+                <label>الاسم الأول *</label>
+                <input
+                  type="text"
+                  className="ds-input"
+                  required
+                  placeholder="محمد"
+                  value={regForm.first_name}
+                  onChange={(e) => setRegForm({ ...regForm, first_name: e.target.value })}
+                />
+              </div>
+              <div className="ds-field">
+                <label>اسم العائلة *</label>
+                <input
+                  type="text"
+                  className="ds-input"
+                  required
+                  placeholder="أحمد"
+                  value={regForm.last_name}
+                  onChange={(e) => setRegForm({ ...regForm, last_name: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="ds-field">
+              <label>البريد الإلكتروني *</label>
+              <input
+                type="email"
+                className="ds-input"
+                required
+                placeholder="example@email.com"
+                value={regForm.email}
+                onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+              />
+            </div>
+
+            <div className="ds-field">
+              <label>رقم الهاتف</label>
+              <input
+                type="tel"
+                className="ds-input"
+                placeholder="+213 555 000-000"
+                value={regForm.phone}
+                onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+              />
+            </div>
+
+            <div className="ds-form-grid">
+              <div className="ds-field">
+                <label>كلمة المرور *</label>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  className="ds-input"
+                  required
+                  placeholder="8 أحرف على الأقل"
+                  value={regForm.password}
+                  onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                />
+              </div>
+              <div className="ds-field">
+                <label>تأكيد كلمة المرور *</label>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  className="ds-input"
+                  required
+                  placeholder="أعد الكتابة"
+                  value={regForm.password_confirm}
+                  onChange={(e) =>
+                    setRegForm({ ...regForm, password_confirm: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="ds-btn-primary"
+              style={{ width: '100%', marginTop: 6 }}
+              disabled={submitting}
+            >
+              {submitting ? 'جاري الإنشاء...' : 'إنشاء الحساب'}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

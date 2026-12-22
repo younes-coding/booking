@@ -1,89 +1,66 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Package,
-  Calendar,
-  CheckCircle2,
-  ArrowLeft,
+  Search,
   Sparkles,
-  Star,
+  Calendar,
   Truck,
-  Crown,
-  BadgeCheck,
+  ShieldCheck,
+  Star,
+  ArrowLeft,
+  Tent,
+  Armchair,
+  Lamp,
+  Flower2,
+  Sofa,
+  LayoutGrid,
 } from 'lucide-react';
 import { fetchProducts } from '../utils/api';
 import ProductCard from '../components/ProductCard';
-import {
-  LuxuryReveal,
-  OrnamentDivider,
-  AnimatedCounter,
-  GoldMotionButton,
-} from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
-import { useIsMobile } from '../utils/useIsMobile';
 
-const MARQUEE_ITEMS = [
-  'تصاميم زفاف ملكية حصرية بالأبيض والذهبي',
-  'توصيل وتركيب احترافي في قاعتك بالموعد المحدد',
-  'معدات نظيفة ومعقمة بأعلى معايير الفخامة',
-  'حجز إلكتروني فوري ومضمون بدون تعقيد',
-  'باقات مرنة تناسب كل القاعات والميزانيات',
-  'فريق تنسيق مرافق ليومك الاستثنائي',
-];
-
-const HERO_PILLARS = [
-  {
-    icon: Crown,
-    title: 'فخامة الأبيض والذهبي',
-    desc: 'تشكيلات عصرية مختارة بعناية تمنح قاعتك حضوراً ملكياً يخطف الأنظار.',
-  },
-  {
-    icon: Truck,
-    title: 'توصيل وتركيب شامل',
-    desc: 'نصل إلى مكان الحفل ونركب كل قطعة بدقة تامة قبل موعد ضيوفك.',
-  },
-  {
-    icon: BadgeCheck,
-    title: 'توفر فوري وأسعار واضحة',
-    desc: 'تحقق من التواريخ المتاحة مباشرة واحجز ما يناسب ميزانيتك بثقة.',
-  },
+const CATEGORIES = [
+  { key: 'الكل', label: 'الكل', icon: LayoutGrid },
+  { key: 'الخيام', label: 'الخيام الملكية', icon: Tent },
+  { key: 'الطاولات', label: 'الطاولات', icon: Sparkles },
+  { key: 'الكراسي', label: 'الكراسي', icon: Armchair },
+  { key: 'الديكورات', label: 'الديكورات', icon: Flower2 },
+  { key: 'الإضاءة', label: 'الإضاءة', icon: Lamp },
+  { key: 'الأثاث', label: 'الأثاث', icon: Sofa },
 ];
 
 const STEPS = [
   {
-    num: '01',
-    icon: Package,
-    title: 'اختر التجهيزات التي تحلم بها',
-    desc: 'تصفّح تشكيلتنا المختارة من الخيام، الطاولات، الكراسي، والديكورات الفاخرة.',
+    icon: Search,
+    title: '1. اختر تجهيزاتك',
+    desc: 'تصفح مجموعتنا المختارة من الخيام، الطاولات، الكراسي والديكورات بكل شفافية.',
   },
   {
-    num: '02',
     icon: Calendar,
-    title: 'تحقق من التاريخ المتاح فوراً',
-    desc: 'حدّد يوم زفافك على التقويم الذكي للتأكد من توفر الكمية المطلوبة بدقة.',
+    title: '2. حدّد التاريخ المناسب',
+    desc: 'تحقق من التواريخ المتاحة والكميات في الوقت الفعلي عبر التقويم التفاعلي.',
   },
   {
-    num: '03',
-    icon: CheckCircle2,
-    title: 'احجز واستمتع براحة البال',
-    desc: 'أكمل طلبك في دقيقة واحدة، وسيتكفل فريقنا بالتوصيل والتنسيق الكامل.',
+    icon: Truck,
+    title: '3. توصيل وتركيب احترافي',
+    desc: 'أكمل حجزك وسيتولى فريقنا التوصيل والتركيب في القاعة قبل موعد ضيوفك.',
   },
 ];
 
 const REVIEWS = [
   {
-    text: '"جعلت خدمة تأجير معداتهم زفافنا مثالياً تماماً! كانت الطاولات والكراسي رائعة والتنسيق الأبيض والذهبي فاق كل توقعاتنا."',
+    text: '"تجربة حجز واضحة وسلسة من البداية للنهاية. المعدات كانت بحالة ممتازة والتوصيل في الموعد تماماً."',
     name: 'سارة ومحمد',
     date: 'يونيو 2025',
   },
   {
-    text: '"احترافيون وموثوقون لأقصى درجة. حوّلوا قاعتنا إلى لوحة فنية ملكية تشبه القصص الخيالية وأبهروا جميع الضيوف!"',
+    text: '"أسعار شفافة وجودة عالية جداً في الكراسي والطاولات. حوّلوا قاعتنا إلى لوحة راقية أبهرة كل الضيوف."',
     name: 'إيمان وعبد الرحمن',
     date: 'أغسطس 2025',
   },
   {
-    text: '"من سهولة الحجز في الموقع حتى التركيب الدقيق قبل الحفل، كل شيء سار بسلاسة تامة. أنصح بهم لكل عروسين."',
+    text: '"سهولة التحقق من التواريخ المتاحة وفريق خدمة متعاون للغاية. أنصح بهم لكل من يجهز لحفل زفافه."',
     name: 'ياسمين وداود',
     date: 'سبتمبر 2025',
   },
@@ -91,9 +68,12 @@ const REVIEWS = [
 
 export default function HomePage() {
   const { isLoggedIn } = useAuth();
-  const isMobile = useIsMobile();
+  const navigate = useNavigate();
+
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchText, setSearchText] = useState('');
+  const [searchCategory, setSearchCategory] = useState('الكل');
 
   useEffect(() => {
     let active = true;
@@ -109,296 +89,273 @@ export default function HomePage() {
     };
   }, []);
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchCategory && searchCategory !== 'الكل') params.set('category', searchCategory);
+    if (searchText.trim()) params.set('q', searchText.trim());
+    const qs = params.toString();
+    navigate(qs ? `/products?${qs}` : '/products');
+  };
+
   return (
     <div>
-      {/* ── HERO SECTION ── */}
-      <section className="lw-hero">
-        <motion.div
-          className="lw-hero-media"
-          initial={{ scale: 1.04 }}
-          animate={isMobile ? { scale: 1 } : { scale: [1.06, 1] }}
-          transition={
-            isMobile
-              ? { duration: 0.7, ease: 'easeOut' }
-              : { duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
-          }
-        >
-          <img
-            src="./images/hero-couple.jpg"
-            alt="عروسان في حفل زفاف فاخر - Luxury Wedding"
-            decoding="async"
-            fetchpriority="high"
-          />
-        </motion.div>
-        <div className="lw-hero-overlay" />
+      {/* ── AIRBNB PILL SEARCH + EDITORIAL PHOTO HERO ── */}
+      <section className="ds-hero-band">
+        <div className="ds-hero-container">
+          <form className="ds-search-pill" onSubmit={handleSearch}>
+            <div className="ds-search-segment">
+              <label htmlFor="hero-search-input">ماذا تبحث عنه؟</label>
+              <input
+                id="hero-search-input"
+                type="text"
+                placeholder="خيمة ملكية، طاولات، كراسي..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+              />
+            </div>
 
-        {isMobile ? (
-          <>
-            <div className="lw-hero-crest-ring" />
-            <div className="lw-hero-crest-ring-inner" />
-          </>
-        ) : (
-          <>
+            <div className="ds-search-segment">
+              <label htmlFor="hero-cat-select">القسم</label>
+              <select
+                id="hero-cat-select"
+                value={searchCategory}
+                onChange={(e) => setSearchCategory(e.target.value)}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button type="submit" className="ds-search-orb" aria-label="بحث">
+              <Search size={19} strokeWidth={2.5} />
+            </button>
+          </form>
+
+          <div className="ds-hero-split">
             <motion.div
-              className="lw-hero-crest-ring"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-            />
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <span className="ds-hero-kicker">
+                <Sparkles size={14} />
+                <span>تجربة تأجير أعراس عصرية</span>
+              </span>
+
+              <h1 className="ds-hero-h1">
+                جهّز حفل زفافك بلمسة من الأناقة والبساطة
+              </h1>
+
+              <p className="ds-hero-p">
+                استكشف أرقى تجهيزات الأعراس من الخيام، الطاولات، الكراسي والديكورات الفاخرة،
+                تحقق من التوفر المباشر واحجز كل ما تحتاجه في دقائق.
+              </p>
+
+              <div className="ds-hero-cta-row">
+                <Link to="/products" className="ds-btn-primary">
+                  <span>تصفح المنتجات</span>
+                  <ArrowLeft size={17} />
+                </Link>
+                <Link
+                  to={isLoggedIn ? '/my-bookings' : '/login'}
+                  className="ds-btn-secondary"
+                >
+                  {isLoggedIn ? 'متابعة حجوزاتي' : 'تسجيل الدخول للحجز'}
+                </Link>
+              </div>
+
+              <div className="ds-hero-trust-strip">
+                <div className="ds-trust-stat tabular-nums">
+                  <strong>+540</strong>
+                  <span>حفل زفاف ناجح</span>
+                </div>
+                <div className="ds-trust-stat tabular-nums">
+                  <strong>4.95 ★</strong>
+                  <span>تقييم العرسان</span>
+                </div>
+                <div className="ds-trust-stat">
+                  <strong>توصيل وتركيب</strong>
+                  <span>في القاعة بالموعد</span>
+                </div>
+              </div>
+            </motion.div>
+
             <motion.div
-              className="lw-hero-crest-ring-inner"
-              animate={{ rotate: -360 }}
-              transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-            />
-          </>
-        )}
-
-        <div className="lw-hero-content" style={{ maxWidth: 980 }}>
-          <motion.div
-            className="lw-hero-eyebrow"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-          >
-            <span className="lw-hero-eyebrow-line" />
-            <span>أناقة ملكية تليق بليلة العمر</span>
-            <span className="lw-hero-eyebrow-line" />
-          </motion.div>
-
-          <motion.h1
-            className="lw-hero-title"
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          >
-            نصنع من ليلة زفافك
-            <br />
-            <span className="lw-hero-title-gold">تحفةً ملكية لا تُنسى</span>
-          </motion.h1>
-
-          <motion.p
-            className="lw-hero-subtitle"
-            style={{ maxWidth: 680 }}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.28 }}
-          >
-            أفخم الخيام الملكية، الطاولات الرخامية، والكراسي الذهبية بلمسة بيضاء ناصعة — نوصلها
-            وننسّقها في قاعتك بدقة متناهية لتتفرغ أنت لفرحتك وتبهر ضيوفك.
-          </motion.p>
-
-          <motion.div
-            className="lw-hero-btns"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.38 }}
-          >
-            <Link to="/products">
-              <GoldMotionButton variant="gold">
-                <span>استكشف التشكيلة الفاخرة</span>
-                <ArrowLeft size={18} />
-              </GoldMotionButton>
-            </Link>
-            {isLoggedIn ? (
-              <Link to="/my-bookings">
-                <GoldMotionButton variant="outline">متابعة حجوزاتي</GoldMotionButton>
-              </Link>
-            ) : (
-              <Link to="/login">
-                <GoldMotionButton variant="outline">احجز موعدك الآن</GoldMotionButton>
-              </Link>
-            )}
-          </motion.div>
-
-          <motion.div
-            className="lw-hero-pillars"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.48 }}
-          >
-            {HERO_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <div key={pillar.title} className="lw-hero-pillar">
-                  <div className="lw-hero-pillar-icon">
-                    <Icon size={19} />
+              className="ds-hero-photo-card"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+            >
+              <img
+                src="./images/hero-couple.jpg"
+                alt="عروسان في حفل زفاف فاخر"
+                decoding="async"
+                fetchpriority="high"
+                onError={(e) => {
+                  e.currentTarget.src = './images/weding.jfif';
+                }}
+              />
+              <div className="ds-hero-floating-badge">
+                <ShieldCheck size={20} color="#ff385c" />
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ab-ink)' }}>
+                    حجز مضمون وتوفر فوري
                   </div>
-                  <div>
-                    <h4>{pillar.title}</h4>
-                    <p>{pillar.desc}</p>
+                  <div style={{ fontSize: 11.5, color: 'var(--ab-muted)' }}>
+                    معاينة التواريخ المتاحة مباشرة
                   </div>
                 </div>
-              );
-            })}
-          </motion.div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ── INFINITE LUXURY MARQUEE ── */}
-      <div className="lw-marquee-wrap">
-        <div className="lw-marquee-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <div key={idx} className="lw-marquee-item">
-              <span className="lw-marquee-diamond">✦</span>
-              <span>{item}</span>
-            </div>
-          ))}
+      {/* ── AIRBNB CATEGORY STRIP ── */}
+      <div className="ds-category-strip-wrap">
+        <div className="ds-category-strip">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                className="ds-cat-btn"
+                onClick={() =>
+                  navigate(
+                    cat.key === 'الكل'
+                      ? '/products'
+                      : `/products?category=${encodeURIComponent(cat.key)}`
+                  )
+                }
+              >
+                <Icon size={22} strokeWidth={1.7} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* ── STATS RIBBON ── */}
-      <section className="lw-section" style={{ paddingBottom: 32 }}>
-        <div className="lw-stats-grid">
-          <LuxuryReveal delay={0.05} className="lw-stat-box">
-            <div className="lw-stat-value">
-              <AnimatedCounter target={540} prefix="+" />
-            </div>
-            <div className="lw-stat-label">حفل زفاف مكتمل بأناقة</div>
-          </LuxuryReveal>
-          <LuxuryReveal delay={0.1} className="lw-stat-box">
-            <div className="lw-stat-value">
-              <AnimatedCounter target={150} prefix="+" />
-            </div>
-            <div className="lw-stat-label">قطعة فاخرة جاهزة للتأجير</div>
-          </LuxuryReveal>
-          <LuxuryReveal delay={0.15} className="lw-stat-box">
-            <div className="lw-stat-value">
-              <AnimatedCounter target={99} suffix="%" />
-            </div>
-            <div className="lw-stat-label">رضا العرسان وتقييمهم</div>
-          </LuxuryReveal>
-          <LuxuryReveal delay={0.2} className="lw-stat-box">
-            <div className="lw-stat-value">
-              <AnimatedCounter target={100} suffix="%" />
-            </div>
-            <div className="lw-stat-label">التزام تام بالمواعيد</div>
-          </LuxuryReveal>
+      {/* ── FEATURED PRODUCTS (PHOTO-FIRST GRID) ── */}
+      <section className="ds-section">
+        <div className="ds-section-header">
+          <div>
+            <h2 className="ds-section-h2">اختيارات العرسان المميزة</h2>
+            <p className="ds-section-sub">أكثر التجهيزات طلباً وتقييماً لحفلات الزفاف</p>
+          </div>
+          <Link to="/products" className="ds-btn-outline-subtle">
+            <span>عرض الكل</span>
+            <ArrowLeft size={15} />
+          </Link>
         </div>
-      </section>
-
-      {/* ── FEATURED PRODUCTS ── */}
-      <section className="lw-section lw-section-alt">
-        <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">الأكثر طلباً</span>
-          <h2 className="lw-section-title">المنتجات المميزة</h2>
-          <p className="lw-section-sub">
-            قطع مختارة يفضّلها العرسان لإطلالة زفاف استثنائية تبهر الحضور
-          </p>
-          <OrnamentDivider />
-        </LuxuryReveal>
 
         {loading ? (
-          <div className="lw-products-grid">
+          <div className="ds-products-grid">
             {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="lw-product-card"
-                style={{ height: 390, background: 'var(--bg-champagne)', opacity: 0.6 }}
-              />
+              <div key={n}>
+                <div
+                  className="ds-product-photo-box"
+                  style={{ background: 'var(--ab-surface-strong)' }}
+                />
+                <div style={{ height: 18, width: '70%', background: 'var(--ab-surface-strong)', borderRadius: 6 }} />
+              </div>
             ))}
           </div>
         ) : (
-          <div className="lw-products-grid">
+          <div className="ds-products-grid">
             {featured.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}
           </div>
         )}
-
-        <div style={{ textAlign: 'center', marginTop: 48 }}>
-          <Link to="/products">
-            <GoldMotionButton variant="outline">
-              <span>عرض جميع المنتجات</span>
-              <ArrowLeft size={16} />
-            </GoldMotionButton>
-          </Link>
-        </div>
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section className="lw-section lw-section-alt">
-        <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">حجز سريع وواضح</span>
-          <h2 className="lw-section-title">احجز تجهيزاتك في 3 خطوات</h2>
-          <p className="lw-section-sub">
-            صمّمنا لك تجربة حجز مريحة توفر وقتك وتضمن جاهزية كل تفاصيل حفلك
-          </p>
-          <OrnamentDivider />
-        </LuxuryReveal>
+      <section className="ds-soft-band">
+        <div className="ds-section">
+          <div className="ds-section-header">
+            <div>
+              <h2 className="ds-section-h2">كيف تحجز تجهيزاتك؟</h2>
+              <p className="ds-section-sub">ثلاث خطوات بسيطة لحفل منظم بدون قلق</p>
+            </div>
+          </div>
 
-        <div className="lw-steps-grid">
-          {STEPS.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <LuxuryReveal key={step.num} delay={i * 0.1} className="lw-step-card">
-                <span className="lw-step-num">{step.num}</span>
-                <div className="lw-step-icon">
-                  <Icon size={30} strokeWidth={1.7} />
+          <div className="ds-3col-grid">
+            {STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.title} className="ds-clean-card">
+                  <div className="ds-icon-circle">
+                    <Icon size={20} />
+                  </div>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>{step.title}</h3>
+                  <p style={{ fontSize: 14, color: 'var(--ab-muted)', lineHeight: 1.65 }}>
+                    {step.desc}
+                  </p>
                 </div>
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-              </LuxuryReveal>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* ── TESTIMONIALS ── */}
-      <section className="lw-section">
-        <LuxuryReveal className="lw-section-head">
-          <span className="lw-section-tag">ثقة عرساننا</span>
-          <h2 className="lw-section-title">ماذا يقول عملاؤنا</h2>
-          <p className="lw-section-sub">انطباعات حقيقية من أفراح تشرّفنا بتجهيزها</p>
-          <OrnamentDivider />
-        </LuxuryReveal>
+      <section className="ds-section">
+        <div className="ds-section-header">
+          <div>
+            <h2 className="ds-section-h2">تجارب عملائنا</h2>
+            <p className="ds-section-sub">آراء موثقة من حفلات زفاف تم تجهيزها بالكامل</p>
+          </div>
+        </div>
 
-        <div className="lw-reviews-grid">
-          {REVIEWS.map((rev, i) => (
-            <LuxuryReveal key={rev.name} delay={i * 0.1} className="lw-review-card">
-              <div className="lw-quote-mark">❝</div>
-              <div className="lw-stars" style={{ display: 'flex', gap: 4 }}>
+        <div className="ds-3col-grid">
+          {REVIEWS.map((rev) => (
+            <div key={rev.name} className="ds-clean-card">
+              <div style={{ display: 'flex', gap: 3, marginBottom: 12 }}>
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={16} fill="#C59B27" color="#C59B27" />
+                  <Star key={s} size={14} fill="#222222" color="#222222" />
                 ))}
               </div>
-              <p className="lw-review-text">{rev.text}</p>
-              <div className="lw-reviewer">{rev.name}</div>
-              <div className="lw-review-date">{rev.date}</div>
-            </LuxuryReveal>
+              <p style={{ fontSize: 14.5, color: 'var(--ab-body)', lineHeight: 1.75, marginBottom: 16 }}>
+                {rev.text}
+              </p>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ab-ink)' }}>{rev.name}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ab-muted)' }}>{rev.date}</div>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* ── CTA SECTION ── */}
-      <section className="lw-section" style={{ paddingTop: 20 }}>
-        <LuxuryReveal className="lw-cta-box">
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              color: 'var(--gold-deep)',
-              fontWeight: 700,
-              fontSize: 13,
-              marginBottom: 12,
-            }}
-          >
-            <Sparkles size={16} />
-            <span>استشارة مجانية لاختيار الباقة الأنسب لقاعتك</span>
+      {/* ── CTA BANNER ── */}
+      <section className="ds-section" style={{ paddingTop: 0 }}>
+        <div className="ds-cta-banner">
+          <div>
+            <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>
+              هل تبحث عن باقة مخصصة لقاعتك؟
+            </h2>
+            <p style={{ fontSize: 15, color: 'var(--ab-muted)' }}>
+              فريقنا جاهز لمساعدتك في اختيار التجهيزات والكميات المناسبة ليومك الكبير.
+            </p>
           </div>
-          <h2>هل أنت مستعد لحجز ليلة العمر؟</h2>
-          <p>
-            لا تترك تفاصيل يومك للصدفة — احجز معداتك الفاخرة اليوم ودعنا نحول أحلامك إلى واقع
-            مبهر
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <a href="https://wa.me/213657533005" target="_blank" rel="noreferrer">
-              <GoldMotionButton variant="gold">تواصل معنا عبر واتساب</GoldMotionButton>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <a
+              href="https://wa.me/213657533005"
+              target="_blank"
+              rel="noreferrer"
+              className="ds-btn-primary"
+            >
+              تواصل عبر واتساب
             </a>
-            <Link to="/products">
-              <GoldMotionButton variant="outline">تصفح الكتالوج الكامل</GoldMotionButton>
+            <Link to="/products" className="ds-btn-secondary">
+              استكشف الكتالوج
             </Link>
           </div>
-        </LuxuryReveal>
+        </div>
       </section>
     </div>
   );
